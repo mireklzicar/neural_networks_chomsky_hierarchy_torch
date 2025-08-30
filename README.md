@@ -21,6 +21,9 @@ It is based on [PyTorch](https://pytorch.org) and [NumPy](https://numpy.org) and
 - Install in editable mode using `pip install . -e`
 - Run example like `python -m nnch.experiments.example`
 
+More examples:
+- Run Tape RNN on Modular Arithmetics with custom params: `python -m nnch.experiments.example --task=modular_arithmetic --architecture=tape_rnn --batch_size=64 --sequence_length=20`
+
 
 ## Content
 

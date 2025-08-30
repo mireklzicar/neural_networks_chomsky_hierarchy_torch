@@ -188,9 +188,8 @@ class TrainingWorker:
     np.random.seed(training_params.seed)
     torch.manual_seed(training_params.seed)
     
-    # Create PyTorch random generator
-    rng = torch.Generator()
-    rng.manual_seed(training_params.seed)
+    # Create NumPy random generator for sampling batches
+    rng = np.random.default_rng(training_params.seed)
 
     results = []
     model = training_params.model
@@ -208,8 +207,10 @@ class TrainingWorker:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = model.to(device)
     
-    # Move batch tensors to device
+    # Convert NumPy arrays to PyTorch tensors and move to device
     for key in dummy_batch:
+      if isinstance(dummy_batch[key], np.ndarray):
+        dummy_batch[key] = torch.from_numpy(dummy_batch[key]).float()
       dummy_batch[key] = dummy_batch[key].to(device)
 
     steps = range(training_params.training_steps + 1)
@@ -223,8 +224,10 @@ class TrainingWorker:
       train_batch = task.sample_batch(
           rng, length=length, batch_size=training_params.batch_size)
       
-      # Move batch to device
+      # Convert NumPy arrays to PyTorch tensors and move to device
       for key in train_batch:
+        if isinstance(train_batch[key], np.ndarray):
+          train_batch[key] = torch.from_numpy(train_batch[key]).float()
         train_batch[key] = train_batch[key].to(device)
       
       # Update parameters

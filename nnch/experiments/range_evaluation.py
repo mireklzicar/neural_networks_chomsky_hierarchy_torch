@@ -35,7 +35,7 @@ class EvaluationParams:
   model: nn.Module
 
   accuracy_fn: Callable[[torch.Tensor, torch.Tensor], torch.Tensor]
-  sample_batch: Callable[[torch.Generator, int, int], _Batch]
+  sample_batch: Callable[[np.random.Generator, int, int], _Batch]
 
   max_test_length: int
   total_batch_size: int
@@ -64,8 +64,7 @@ def range_evaluation(
   np.random.seed(1)
   torch.manual_seed(1)
   
-  rng = torch.Generator()
-  rng.manual_seed(1)
+  rng = np.random.default_rng(1)
 
   device = next(model.parameters()).device
 
@@ -80,8 +79,10 @@ def range_evaluation(
         batch = eval_params.sample_batch(
             rng, eval_params.sub_batch_size, length)
 
-        # Move batch to device
+        # Convert NumPy arrays to PyTorch tensors and move to device
         for key in batch:
+          if isinstance(batch[key], np.ndarray):
+            batch[key] = torch.from_numpy(batch[key]).float()
           batch[key] = batch[key].to(device)
 
         if eval_params.is_autoregressive:
