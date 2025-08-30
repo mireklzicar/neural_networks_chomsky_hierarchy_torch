@@ -1,0 +1,27 @@
+\begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Level} & \textbf{Name} & \textbf{Example Input} & \textbf{Example Output} \\
+    \midrule
+    \multirow{4}{*}{\Gls*{regular}} 
+    & \evenpairs & $aabba$ & True \\
+    & \modulararithmeticsimple & $1+2-4$ & $4$ \\
+    & \paritycheck$^\dagger$ & $aaabba$ & True \\
+    & \cyclenavigation$^\dagger$ & $011210$ & $2$ \\
+    \\
+    \multirow{4}{*}{\Gls*{dcf}}
+    & \stackmanipulation & $abbaa$ \pop{} \push{} $a$ \pop{} & $abba$ \\
+    & \reversestring & $aabba$ & $abbaa$ \\
+    & \modulararithmeticbrackets & $-(1-2)\cdot(4-3\cdot(-2))$ & $0$ \\
+    & \solveequation$^\circ$ & $-(x-2)\cdot(4-3\cdot(-2))$ & $1$ \\
+    \\
+    \multirow{7}{*}{\Gls*{cs}}
+    & \duplicatestring & $abaab$ & $abaababaab$ \\
+    & \missingduplicate & $10011021$ & $0$ \\
+    & \oddsfirst & $aaabaa$ & $aaaaba$ \\
+    & \binaryaddition & $10010+101$ & $10111$ \\
+    & \binarymultiplication$^\times$ & $10010*101$ & $1001000$ \\
+    & \computesqrt & $100010$ & $110$ \\
+    & \bucketsort$^{\dagger\bigstar}$ & $421302214$ & $011222344$ \\
+    \bottomrule
+\end{tabular}
+ 

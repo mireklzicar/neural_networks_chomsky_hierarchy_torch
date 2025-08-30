@@ -1,0 +1,179 @@
+\section{Results}
+\label{sec:results}
+
+In this section, we provide the results of our empirical evaluation.
+In \cref{sec:results:main-result} we relate the networks to the Chomsky hierarchy, in \cref{sec:results:analysis} we analyze the algorithms learned by the networks, and in \cref{sec:results:lstms,sec:results:transformers} we discuss the performance of LSTMs and Transformers in more detail.
+
+\begin{table}
+  \caption{
+    Score (in percentage, see \cref{sec:methods}), \ie accuracy averaged over all test lengths and maximized over 10 random seeds (and other hyperparameters, see \cref{sec:experimental-details}).
+    We consider a model to generalize successfully (bold) if its $\mathrm{score} \geq 90\%$.
+    The random accuracy is $50\%$ (except for \cyclenavigation{}~(\gls*{regular}), \bucketsort{} (\gls*{cs}), and the two modular arithmetic tasks where it is $20\%$).
+    We observe that, in general, RNNs with more permissive memory structures can solve more challenging tasks.
+    We denote permutation-invariant tasks with $\dagger$, counting tasks with $\star$, tasks requiring a nondeterministic controller with $\circ$, and tasks requiring superlinear running time with $\times$.
+  }
+  \label{tab:scores}
+  \begin{center}
+    \resizebox{\columnwidth}{!}{\input{tables/scores}}
+  \end{center}
+\end{table}
+
+\begin{figure}
+    \begin{center}
+        \begin{subfigure}[b]{0.315\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{{figures/parity_check_all_archis-eps-converted-to.pdf}}
+            \end{center}
+            \caption{\paritycheck{} (\gls*{regular})}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.315\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{{figures/modular_arithmetic_brackets_all_archis-eps-converted-to.pdf}}
+            \end{center}
+            \caption{\modulararithmeticbrackets{} (\gls*{dcf})}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.315\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{{figures/duplicate_string_all_archis-eps-converted-to.pdf}}
+            \end{center}
+            \caption{\duplicatestring{} (\gls*{cs})}
+        \end{subfigure}
+    \end{center}
+    \caption{
+        Performance curves on three tasks.
+        The dashed vertical red line is the training range, meaning that sequences to the right have not been seen during training and thus measure generalization.
+    }
+    \label{fig:scores}
+\end{figure}
+
+\subsection{Main result}
+\label{sec:results:main-result}
+
+We evaluate all architectures (defined in \cref{sec:methods}) on all tasks (defined in \cref{tab:tasks}) and show the generalization accuracy averaged over the segment $\mathcal{U}(N+1, M)$ (as described in \cref{sec:methods}) in \cref{tab:scores}.
+Furthermore, \cref{fig:scores} displays the accuracy per sequence length for the best-performing model per architecture on three sample tasks (see \cref{sec:additional-experiments} for the remaining tasks).
+As the test sequences have not been seen during training, we can gauge whether the architectures can learn the ``correct'' algorithm.
+We observe that the networks generally match the computational models associated with the Chomsky hierarchy: RNNs can solve tasks up to the \acrlong*{regular} level, Stack-RNNs up to the \gls*{dcf} level, and Tape-RNNs up to the CS level.
+However, the match is not perfect, as some architectures cannot solve tasks at their supposed level, \eg Stack-RNN cannot solve \solveequation{} (\gls*{dcf}) and the Tape-RNN cannot solve the (challenging) \binarymultiplication{}~(\gls*{cs}) and \computesqrt{} (\gls*{cs}) tasks.
+This may be due to shortcomings in the architecture, the training protocol, or the particular difficulty of the tasks.
+For example, \solveequation{}~(\gls*{dcf}) is context-free but requires a nondeterministic \gls*{fsa} controller because it has to compute multiple modular arithmetic expressions for the different values of the unknown variable $x$ and compare their results to the actual solution of the equation, which is only provided at the end of the input sequence.
+Similarly, \binarymultiplication{}~(\gls*{cs}) is a context-sensitive task but has a quadratic complexity, which is infeasible for the architectures we investigate.
+Conversely, some architectures show non-trivial performance on tasks beyond their supposed level, such as the Stack-RNN on \bucketsort{}~(\gls*{cs}) (more details in \cref{sec:additional-experiments}).
+Finally, we observe that Transformers and LSTMs are not well-aligned with the Chomsky hierarchy: Transformers fail on \acrlong*{regular} tasks, while LSTMs can solve (counting) tasks more difficult than \acrlong*{regular}.
+We discuss both cases in detail below (\cref{sec:results:lstms,sec:results:transformers}).
+
+\subsection{Analysis of learned program structure}
+\label{sec:results:analysis}
+
+\begin{figure}
+    \begin{center}
+        \begin{subfigure}[b]{0.24\textwidth}
+            \includegraphics[width=\textwidth]{figures/parity_check_states.pdf}
+            \caption{Internal RNN states on \paritycheck{} (\gls*{regular}), colored by the previous state and the current input.}
+            \label{fig:analysis-rnn:states}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.27\textwidth}
+            \includegraphics[width=\textwidth]{figures/stack_rnn_res.pdf}
+            \caption{Stack-RNN action probabilities (\textit{above}) and stack values (\textit{below}) on the \modulararithmeticbrackets{} (\gls*{dcf}) task.}
+            \label{fig:analysis-rnn:stack}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.42\textwidth}
+            \includegraphics[width=\textwidth]{figures/tapernn.pdf}
+            \caption{Tape-RNN action probabilities and memory values on \duplicatestring{} (\gls*{cs}).}
+            \label{fig:analysis-rnn:tape}
+        \end{subfigure}
+    \end{center}
+    \caption{
+        Analysis of the internal representations and memory dynamics of an RNN on a \acrlong*{regular} task, a Stack-RNN on a \gls*{dcf} task, and a Tape-RNN on a \gls*{cs} task.
+        The reverse-engineered network mechanisms are indicative of the correct algorithms that solve the corresponding tasks.
+    }
+    \label{fig:analysis-rnn}
+\end{figure}
+
+To provide further evidence supporting the claim that some of the networks are able to learn the right algorithm, we now provide an analysis of solutions learned by some of our networks on our tasks, by investigating internal state representations and memory-update dynamics.
+
+\paragraph{\Acrlong*{regular} tasks}
+
+According to the Chomsky hierarchy, we expect networks that solve regular tasks to simulate a \acrlong*{fsa}.
+We investigate this hypothesis by analyzing the internal states of the RNN controller and checking whether they are finite (or form a finite number of clusters).
+\Cref{fig:analysis-rnn:states} shows a scatter plot of a PCA projection of the internal RNN states when trained on \paritycheck{}~(\gls*{regular}).
+We observe that the states form four clusters, each representing one of the four values of the tuple (subsequence result, last token seen).
+In principle, one can solve this task with only two states, corresponding to the subsequence result: If the state is 1 and the input token is 1, move to state 0, otherwise stay in state 1, and finally output the state itself.
+However, due to the problem symmetry, the network also learns to compute the parity of the number of zeros in the string, therefore adding another two states to the computation.
+We also investigate whether and how Stack-RNNs use their stack for this task, which is unnecessary, in principle.
+Indeed, the Stack-RNNs only use \noop{} or \pop{} (which is equivalent to \noop{} in the absence of \push{}) actions, indicating that the RNN controller uses only a \acrlong*{fsa} and does not rely on the stack (see \cref{sec:additional-experiments:analysis} for more details).
+
+\paragraph{\Acrlong*{dcf} tasks}
+
+On \gls*{dcf} tasks, we anticipate Stack-RNNs to use their stack.
+Indeed, on \reversestring{} (\gls*{dcf}), the networks learn the expected algorithm: \push{} until an empty token appears, and then \pop{} until the stack is empty.
+Moreover, the internal state of the controller seems to be largely guided by the last input token and not the last state (details in \cref{sec:additional-experiments:analysis}).
+On \modulararithmeticbrackets{} (\gls*{dcf}), which requires a stack to remember past results when entering a new bracket, the networks use the stack exactly as expected.
+\Cref{fig:analysis-rnn:stack} shows that the Stack-RNN learns to solve this task by: (i) pushing the last result when a bracket is opened, (ii) not operating on the stack and only using its internal controller when a number or an operator is seen, and (iii) popping the last result from the stack when a bracket is closed.
+The top plot reports the probability of each action given an input, and the bottom plot shows the stack evolution along the sequence.
+On the bottom plot, the x-axis is the timestep and the y-axis is the cell position in the stack (top of the stack on the bottom). Each cell is colored according to the first principal component of its actual content.
+
+\paragraph{\Acrlong*{cs} tasks}
+
+In contrast to the RNN and Stack-RNN, the reverse-engineered network mechanisms for the Tape-RNN are less interpretable.
+Neverthless, \cref{fig:analysis-rnn:tape} shows that the Tape-RNN has learned an algorithm that is indicative of the data-generating grammar of the \duplicatestring{} (\gls*{cs}) task.
+The input to the network consists of the sequence $a, a, b, a$ of length $\ell = 4$, followed by $2\ell$ $\alpha$-symbols that the RNN can use to compute and manipulate the tape, followed by $2\ell$  $\beta$-symbols used to output the result (\ie the sequence $a, a, b, a, a, a, b, a$ of length $2\ell$).
+The panels show the action probabilities and memory contents over time.
+We observe that up to time $t=5$ the RNN writes on the memory with \writeleft{}.
+Then, on time-step $6$ the RNN mixes \jumpright{} and \writestay{} to duplicate the input string in the memory, before moving back to the initial position with \jumpright{} on time-step $7$.
+After this, the RNN idles using \writestay{} until it reaches the first $\beta$-symbol, whereupon it starts outputting the result using \writeleft{} actions.
+
+\subsection{LSTMs}
+\label{sec:results:lstms}
+
+LSTMs are similar to RNNs as they also carry a hidden state and are unrolled over a sequence of inputs.
+However, prior work showed that LSTMs are strictly more powerful than RNNs because they can also solve counting tasks~\citep{boden2000context, boden2002learning, gers2001lstm, merrill2019sequential, weiss2018practical}.
+Indeed, \Cref{tab:scores} provides further evidence for this claim since LSTMs are capable of solving \bucketsort{} (\gls*{cs}) almost perfectly, even though the task is \acrlong*{cs}.
+That is, counting tasks can reside on levels higher than \acrlong*{regular} in the Chomsky hierarchy, since every Turing machine can, in theory, be simulated by a two-counter machine~\citep{minsky1967computation}.
+However, finding an architecture that solves non-regular tasks with counters via gradient descent is more difficult than when the controller has access to a more permissive memory structure, such as a stack or a tape.
+
+\subsection{Transformers}
+\label{sec:results:transformers}
+
+Unlike the other architectures, Transformers are \emph{permutation invariant} \wrt the position of a token in a sequence because they rely on a global attention mechanism.
+As a result, Transformers are more scalable since all tokens can be processed in parallel, however, at the cost of reduced expressivity (\ie permutation invariance).
+Similar to real-world problems, most of our tasks are not permutation invariant, \eg reversing a string depends on the tokens' position.
+To overcome this problem, Transformers are generally augmented with positional encodings, which are added to the tokens to simulate some notion of position.
+Consequently, the augmented tokens intrinsically contain position information, \ie the token $x$ at position 0 will no longer be considered the same as the same token $x$ at position 10.
+As described in \cref{sec:methods}, we evaluate five encodings (none, $\sin$/$\cos$, RoPE, ALiBi, and the relative positional encoding from Transformer-XL) and report the best-performing variant.
+
+Indeed, \Cref{tab:scores} shows that Transformers are most successful on permutation-invariant tasks: They solve \bucketsort{}~(\gls*{cs}) and demonstrate non-trivial generalization on \cyclenavigation{}~(\gls*{regular}).
+Moreover, they solve \evenpairs{} (\gls*{regular}), which is not permutation-invariant but only requires checking whether the first and last tokens are equal (\ie all other positions are irrelevant).
+However, for all other tasks, Transformers fail to generalize, regardless of their positional encodings (see \cref{fig:analysis-transformers:accuracy} for the different positional encodings on \reversestring{}~(\gls*{dcf}) and \cref{fig:scores-transformer-encodings} for the remaining tasks).
+In particular, Transformers are unable to solve all permutation-invariant tasks (\ie \paritycheck{}~(\gls*{regular}), which is a well-known failure mode~\citep{chiangparitycheck}).
+We hypothesize that this poor performance is due to the positional encodings, which take on new values when the sequences grow longer (even for relative encodings), meaning that the network activations will be out-of-distribution.
+Indeed, \cref{fig:analysis-transformers:pca} shows that the 2D PCA of the first layer activations is similar for sequences of length 40 (\ie the training range, in blue) and 50 (in orange), but completely different for length 150 (in green).
+All our other models, which do not rely on global self-attention, do not suffer from this effect, as they only have access to a local view of the input token (and, potentially, a local memory reading).
+
+\begin{figure}
+ \begin{center}
+     \begin{subfigure}[b]{0.49\textwidth}
+        \begin{center}
+            \includegraphics[width=0.65\textwidth]{figures/pos_enc_reverse_string-eps-converted-to.pdf}
+        \end{center}
+        \caption{Accuracy per length by positional encoding.}
+        \label{fig:analysis-transformers:accuracy}
+     \end{subfigure}
+     \hspace{0.005\textwidth}
+     \begin{subfigure}[b]{0.49\textwidth}
+        \begin{center}
+            \includegraphics[width=0.65\textwidth]{figures/transformer_activations.pdf}
+        \end{center}
+        \caption{First layer activations (PCA) by sequence length.}
+        \label{fig:analysis-transformers:pca}
+     \end{subfigure}
+ \end{center}
+ \caption{
+    Transformers on \reversestring{} (\gls*{dcf}).
+    Without positional encodings, Transformers are permutation invariant, and with encodings, positions are out-of-distribution for longer sequences. 
+  }
+ \label{fig:analysis-transformers}
+\end{figure}

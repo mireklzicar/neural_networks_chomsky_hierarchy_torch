@@ -1,0 +1,63 @@
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2023_conference,times}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+\input{headers}
+\input{abbreviations}
+\input{acronyms}
+
+\title{Neural Networks and the Chomsky Hierarchy}
+
+\author{Gr{\'{e}}goire Del\'etang$^{*1}$
+Anian Ruoss$^{*1}$
+Jordi Grau-Moya$^1$
+Tim Genewein$^1$
+Li Kevin Wenliang$^1$
+\And 
+Elliot Catt$^1$
+Chris Cundy$^{\dagger2}$
+Marcus Hutter$^1$
+Shane Legg$^1$
+Joel Veness$^1$
+Pedro A.\ Ortega$^\dagger$}
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\iclrfinalcopy
+
+\begin{document}
+
+\maketitle
+
+\def\thefootnote{*}\footnotetext{Equal contribution. Correspondence to \{gdelt, anianr\}@deepmind.com.}\def\thefootnote{\arabic{footnote}}
+\def\thefootnote{1}\footnotetext{DeepMind. $^2$Stanford University. $^\dagger$Work performed while the author was at DeepMind.}\def\thefootnote{\arabic{footnote}}
+
+\input{00_abstract}
+\input{01_introduction}
+\input{02_related_work}
+\input{03_background}
+\input{04_methods}
+\input{05_results}
+\input{06_discussion}
+\input{07_conclusion}
+\input{08_ethics_statement}
+\input{09_acknowledgments}
+
+\bibliography{references}
+\bibliographystyle{iclr2023_conference}
+
+\clearpage
+
+\appendix
+
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\counterwithin{algocf}{section}
+
+\input{10_experimental_details}
+\input{11_additional_results}
+
+\end{document}

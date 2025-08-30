@@ -1,0 +1,10 @@
+\begin{tabular}{@{}lllll@{}}
+    \toprule
+    \textbf{Grammar type (low $\to$ high)} & \textbf{Automaton} & \textbf{Memory} & \textbf{Production rules} & \textbf{Example} \\
+    \midrule
+    \Gls*{regular}  & \Gls*{fsa}    & Automaton state                                   & $A \rightarrow a \mid aB$ & A \\
+    \Gls*{cf}       & \Gls*{pda}    & $+$ infinite stack (only top entry accessible)    & $A \rightarrow \alpha$         & B \\
+    \Gls*{cs}       & \Gls*{lba}    & $+$ bounded tape (all entries accessible)         & $\alpha A \beta \rightarrow \alpha\gamma\beta$ & C \\
+    \Gls*{re}       & \Gls*{tm}     & $+$ infinite tape (all entries accessible)        & $\gamma \rightarrow \alpha$ & D \\
+    \bottomrule
+\end{tabular}

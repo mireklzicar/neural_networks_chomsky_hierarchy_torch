@@ -1,0 +1,50 @@
+\section{Methods}
+\label{sec:methods}
+
+\paragraph{Problem setup}
+
+For each task we define input and output languages $L_I$ and $L_O$, with their corresponding alphabets $\Sigma_I$ and $\Sigma_O$.
+The goal of a task is to learn the deterministic function $f$ that maps words $\bm{x} \in L_I$ to words $\bm{y} \in L_O$, \ie language transduction.
+To that end, we consider models $p_\theta(\cdot | \bm{x})$ as conditional distributions over next possible sequence continuations (with parameters $\theta$).
+We one-hot encode the tokens in both languages $L_I$ and $L_O$ as vectors of length $|\Sigma_I|$ and $|\Sigma_O|$, respectively, denoting the corresponding $j$th entries of the $i$th one-hot tokens $x_{ij}$ and $y_{ij}$.
+We use gradient-based training to minimize the average cross-entropy loss, where $C(\bm{x}, \bm{y}) := - \frac{1}{|\bm{y}|}\sum_{i} y_i^T \log p_\theta(\cdot|\bm{x})$ denotes the per-example loss (see \cref{alg:pipeline}).
+Note that we do not use auto-regressive models, but rather append $|\bm{y}|$ empty dummy tokens to the input.
+Thus, the model will know when the input sequence $\bm{x}$ has terminated by reading the first empty token.  
+We compute the per-sequence accuracy as the percentage of correctly predicted tokens, \ie $A(\bm{x}, \bm{y}) := \frac{1}{|\bm{y}|}\sum_{i}\mathds{1} \left[(\argmax_j y_{ij}) = (\argmax_j p_\theta(\cdot|\bm{x})_j)\right]$.
+Moreover, we compute the overall performance score as the per-sequence accuracy averaged over all sequences of unseen length.
+We run our experiments over 10 different network parameter initialization seeds and report the maximum score instead of the average, as this better indicates if an architecture is capable of learning the right algorithm \emph{at all} (we provide the means and variances in \cref{sec:additional-experiments}).
+
+\paragraph{Tasks}
+
+For each level of the Chomsky hierarchy, we define various sequence prediction tasks ranging from modular arithmetic (\gls*{regular}) to binary addition (\gls*{cs}).
+We place the most emphasis on \gls*{cs} tasks as they are currently out of reach for state-of-the-art models and thus provide an ideal benchmark to guide future research on architecture design.
+We list the tasks in \cref{tab:scores} and provide a full formalization in \cref{tab:tasks}.
+Although seemingly simple, these tasks are well-known examples in the theory of computation and concisely demonstrate the key properties of the grammars in the Chomsky hierarchy, \ie counting, repetition, long-distance dependencies, and hierarchy.
+Note that the levels of our tasks are independent of the levels of $L_I$ or $L_O$ but correspond to the automata that can solve the corresponding transduction tasks.
+For example, for the \reversestring{} task, $L_I = L_O = \{a, b\}^*$, which are both \acrlong*{regular}.
+However, learning the function $f$ that maps $w \in L_I$ to $reverse(w) \in L_O$ requires a deterministic push-down transducer, thus rendering the task \acrlong*{dcf}.
+
+\paragraph{Architectures}
+
+We consider a wide range of neural network architectures, including both state-of-the-art and memory-augmented models (full details in \cref{sec:experimental-details:models}).
+Our goal is to have at least one model per level of the Chomsky hierarchy.
+To that end, we use a standard RNN as a controller and augment it with two kinds of differentiable memory structures: a deterministic stack and a bounded tape.
+The stack and tape have elements in $\mathbb{R}^d$ with $d = 8$, and we ensure that the stack and tape sizes are large enough to simulate infinite memory during training and testing.
+The Stack-RNN~\citep{joulin2015inferring} can perform any linear combination of \push{}, \pop{}, and \noop{} operations on the stack.
+The Tape-RNN, which is inspired by the Baby-NTM~\citep{suzgun2019memory}, can perform any linear combination of 
+\writeleft{}, \writeright{}, \writestay{}, \jumpright{}, \jumpleft{} (details in \cref{sec:experimental-details}).
+In addition to these memory-augmented models, we also evaluate LSTMs~\citep{hochreiter1997long} and Transformers~\citep{vaswani2017attention}.
+We compute the Transformer output from the encoder only model that overlooks the whole input sequence.
+We consider five different positional encodings: none, classical $\sin$/$\cos$~\citep{vaswani2017attention}, the rotary positional encodings (RoPE) \citep{su2021roformer}, ALiBi~\citep{press2021train}, and the relative positional encodings of Transformer-XL~\citep{dai2019transformer}.
+The latter two have been shown to allow extrapolation to longer sequences on some language modeling tasks.
+All models receive the tokens $\bm{x}$ as an input and are expected to produce the output $\bm{y}$ (\ie we do not feed the output back to the input unlike sequence-to-sequence models~\citep{sutskever2014sequence}).
+We study CNNs, Stack-LSTMs, NDStack-RNNs~\citep{dusell2020learning, dusell2022learning}, and autoregressive versions of our models in \cref{sec:additional-experiments}.
+
+\paragraph{Data generation}
+
+Instead of using fixed-size datasets, we define training and test distributions from which we continually sample sequences.
+We define the maximum training sequence length as the \emph{training range} $N$, with $N = 40$.
+Every mini-batch is generated by first sampling a length $\ell$ from the uniform distribution $\mathcal{U}(1, N)$ and then sampling sequences of length $\ell$ from the task's generative grammar.
+For testing, we sample the sequence length $\ell$ from $\mathcal{U}(N+1, M)$, with $M=500$.
+
+We provide an open-source implementation of our models, tasks, and training and evaluation suite at \url{https://github.com/deepmind/neural_networks_chomsky_hierarchy}.

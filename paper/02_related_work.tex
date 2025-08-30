@@ -1,0 +1,31 @@
+\section{Related work}
+\label{sec:related-work}
+
+\paragraph{Learning formal languages}
+
+A long line of work has empirically investigated whether common machine learning architectures, including RNNs~\citep{elman1990finding}, GRUs~\citep{cho2014learning}, SCNs~\citep{giles1992learning, pollack1991induction}, LSTMs~\citep{hochreiter1997long}, and Transformers~\citep{vaswani2017attention}, are capable of learning formal languages.
+The main insights are: These networks can learn simple counting languages~\citep{holldobler1997designing, steijvers1996recurrent, wiles1995learning,rodriguez1997recurrent} and the Dyck-1 language~\citep{skachkova2018closing, suzgun2019lstm}.
+To learn more advanced languages, RNNs and LSTMs require exponential memory in terms of the input length~\citep{sennhauser2018evaluating}, as they lack an external memory structure.
+They are capable of learning simple context-sensitive languages, such as $a^nb^nc^n$, but in a very limited way, \ie they generalize only to lengths close to those seen during training~\citep{boden2000context, boden2002learning, gers2001lstm}.
+Similarly, Transformers cannot learn Dyck-$n$ languages for $n > 1$ and long sequences~\citep{ebrahimi2020how}.
+Concurrent work also studies length generalization on synthetic reasoning tasks (akin to learning formal languages) but for pretrained large language models~\citep{anil2022exploring, zhang2022unveiling}.
+Thus, while prior work has investigated a single architecture on a restricted set of tasks under different experimental conditions, we provide a unified experimental protocol that spans all the levels of the Chomsky hierarchy for a wide range of models.
+
+\paragraph{Neural networks and the Chomsky hierarchy}
+
+It was theoretically shown that RNNs and Transformers are Turing complete~\citep{chen2018recurrent, perez2019turing, perez2021attention, siegelmann1994analog}.
+However, these results are impractical as they rely on an unbounded number of recurrent steps and on arbitrary numerical precision.
+Thus, more recent work~\citep{ackermann2020survey, bhattamishra2020ability, hahn2020theoretical, hao2022formal, korsky2019computational, merrill2019sequential, merrill2020formal, merrill2022logprecision, weiss2018practical} has refined these theoretical analyses by considering linear computation steps and logarithmic precision, showing that: (i) RNNs and GRUs can, in theory, recognize regular languages, and (ii) LSTMs are strictly more powerful since they can learn a counting mechanism (\ie are k-counter machines).
+Moreover, it was theoretically shown that Transformers are not well-aligned with the Chomsky hierarchy since they cannot recognize certain regular languages (\eg periodic finite-state languages), while being able to learn some counter languages (\eg Shuffle-Dyck and $n$-ary Boolean expressions).
+A different approach proposed a computational model to capture the Transformer operations and used it to show which tasks could conceivably be learned by a Transformer (histograms, sorting, Dyck languages)~\citep{weiss2021thinking}.
+However, this approach only upper-bounds the capabilities of a model and does not provide any insight on whether gradient-based methods will find parameters that can solve a task in practice, which is precisely the goal of our work.
+In that sense, our work complements the above studies by investigating how well gradient-based learning can exploit the inductive biases of common machine learning architectures to recognize languages on different levels of the Chomsky hierarchy.
+
+\paragraph{Memory-augmented networks}
+
+A popular approach for augmenting neural architectures with external memory is to equip a recurrent network with read and write access to differentiable memory structures, such as deterministic stacks~\citep{das1992learning, das1992using, grefenstette2015learning, hao2018context, joulin2015inferring, mali2021recognizing, mozer1992connectionist, stogin2020provably, sun1993neural, suzgun2019memory, yogatama2018memory}, nondeterministic stacks~\citep{dusell2020learning, dusell2022learning}, random access memory~\citep{danihelka2016associative, kurach2016neural}, and memory matrices~\citep{graves2014neural, graves2016hybrid, gulcehre2018dynamic, yang2017lie}.
+Such memory-augmented networks are capable of recognizing complex languages, including tasks like copying or reversing strings, but they can only perform one computation step per input token.
+Thus, to solve superlinear tasks (\eg binary multiplication), memory-augmented networks also need to be able to perform a linear number of steps per token~\citep{freivalds2017improving, kaiser2015neural, price2016extensions}.
+In a different effort, reinforcement learning has been applied to interact with discrete memory interfaces, making deterministic memory operations amenable to gradient-based training~\citep{zaremba2015reinforcement, zaremba2016learning}.
+Finally, prior work also proposed networks with read-only memory access~\citep{sukhbaatar2015end, weston2014memory} or spatiotemporal connections~\citep{kalchbrenner2015grid}.
+We also consider memory-augmented networks and find that memory structures are necessary to generalize on sequence prediction problems higher up the Chomsky hierarchy.

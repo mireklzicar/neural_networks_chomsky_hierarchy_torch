@@ -1,0 +1,287 @@
+\section{Experimental details}
+\label{sec:experimental-details}
+
+\subsection{Language recognition \versus transduction}
+\label{sec:experimental-details:recognition-vs-transduction}
+
+In practice, learning to recognize a formal language by training a classifier on words and non-words of a language is hard because there is, in general, no formal construction for generating a sufficient but finite set of negative examples.
+Thus, prior work has relied on other approaches to evaluate language recognition capabilities.
+These approaches are variants of language generation, which are as hard as their recognition counterpart (for a given language) and thus are good proxy tasks.
+
+The first approach is autoregressive token prediction (standard in the machine learning community~\citep{bahdanau2015neural,vaswani2017attention}): Given a prefix $p$ of a word $w \in L$, predict the probability of its next token $t \in \Sigma$.
+The main problem with this approach is that the probabilities depend on the length distribution of the training strings.
+For instance, for the language of palindromes of length 2, with alphabet $\Sigma = \{a, b\}$, the output probabilities are $P(a | \mathrm{prefix} = a) = 1$ and $P(b | \mathrm{prefix} = b) = 1$.
+However, for palindromes of length 3, the probabilities are very different, \ie $P(a | \mathrm{prefix} = a) = 0.5$ and $P(b | \mathrm{prefix} = b) = 0.5$.
+Therefore, there is a conflict between the different distributions, and no model can solve the task without knowing the length beforehand.
+Accordingly, increasing the length at test time without informing the model makes it impossible to find the correct new probabilities and, therefore, to generalize to inputs of unseen lengths.
+
+The second approach is to predict the set of possible next tokens and not their probabilities~\citep{bhattamishra2020ability, suzgun2019lstm}.
+In this case, the distribution of possible next tokens does not change with the length, and increasing the length at test time is possible.
+However, for each prefix, the target will consists of a set of tokens, which is incompatible with the (standard sequence) prediction setting and thus of lesser interest to the wider machine learning community.
+
+Our approach is similar to the second one, but we only consider prefixes for which there is only one possible (deterministic) continuation.
+Thus, instead of language generation, we consider language transduction: The inputs and outputs form two individual languages, and the goal is to learn the deterministic function that maps a word from one to the other.
+The automata solving these tasks are the classical automata from \cref{fig:overview} but with outputs attached to each transition and are denoted transducers.
+Therefore, the hierarchy that we consider is a hierarchy over transducers and not over acceptors as detailed in \cref{sec:background}.
+However, the two types of machines (acceptor automata and transducer automata) are interchangeable for the purposes of our investigation as they are both memory-augmented finite-state automata that reside on different levels of the Chomsky hierarchy depending on their type of external memory access (none, a stack, or a tape).
+
+\subsection{Models}
+\label{sec:experimental-details:models}
+
+Here we describe our neural architectures in more detail.
+All models have a final linear readout layer to produce the output logits.
+We do not use any regularization, \eg weight decay, dropout (except for the Transformer models), etc.
+For training of the memory-augmented models, we set the tape size to $256$ and the stack size to $128$ and manually increase their sizes when testing on longer sequences.
+Thus, as these memory sizes are significantly larger than the training range $N$ (see \cref{sec:methods}), the finite memory models appear infinite for our neural architectures in the context of our experimental evaluation.
+Moreover, increasing the memory size does not affect how the RNN controller takes actions, since it only has access to a local view of the external memory (\eg the top of the stack or the current memory cell).
+
+\paragraph{RNN}
+
+A vanilla single-layer RNN~\citep{elman1990finding} with hidden size of 256.
+
+\paragraph{Stack-RNN}
+
+A single-layer RNN controller of hidden size 256 with access to a differentiable stack~\citep{joulin2015inferring}.
+The controller can perform any linear combination of \push{}, \pop{}, and \noop{} on the stack, with action weights given by a softmax over a linear readout of the RNN output. Each cell of the stack contains a real vector of dimension 8.
+
+\paragraph{NDStack-RNN}
+
+A single-layer RNN controller of hidden size 256 with access to a differentiable nondeterministic stack.
+We consider the NDStack-RNN proposed by~\citep{dusell2020learning, dusell2022learning}, which simulates a nondeterministic stack via dynamic programming.
+Concretely, we use normalized actions and nondeterministic state reading with 2 states and sweep over ${2, 4}$ symbols.
+We did not use the unnormalized actions as suggested in~\citep{dusell2022learning}.
+
+\paragraph{Tape-RNN}
+
+A single-layer RNN controller of hidden size 256 with access to a differentiable tape, inspired by the Baby-NTM architecture~\citep{suzgun2019memory}.
+The controller can perform any linear combination of \writeright{}, \writeleft{}, \writestay{}, \jumpleft{}, and \jumpright{} on the tape, with action weights given by a softmax.
+The actions correspond to: writing at the current position and moving to the right (\writeright{}), writing at the current position and moving to the left (\writeleft{}), writing at the current position (\writestay{}), jumping $\ell$ steps to the right without writing (\jumpright{}), where $\ell$ is the length of the input, and jumping $\ell$ steps to the left without writing (\jumpleft{}).
+Finally, to allow the Tape-RNN to perform memory operations without having to produce the output, we append ``computation'' tokens (different from the empty tokens $\varnothing$ used to produce the output, see \cref{sec:experimental-details:problem-setup} below) to the input sequence.
+As in the Stack-RNN, each cell of the tape contains a real vector of dimension 8.
+
+\paragraph{LSTM}
+
+A vanilla single-layer LSTM~\cite{hochreiter1997long} of hidden size 256.
+
+\paragraph{Stack-LSTM}
+
+A single-layer LSTM controller of hidden size 256 with access to a differentiable stack~\cite{joulin2015inferring}.
+The only difference to the Stack-RNN is that this model uses an LSTM as the controller.
+
+\paragraph{Transformer encoder}
+
+A vanilla Transformer encoder~\citep{vaswani2017attention}.
+We do not use the autoregressive sequence-to-sequence model to produce the output but attend the whole input (including the empty tokens $\varnothing$).
+We use five blocks with $d_{model} = 64$, where each block is composed of an attention layer, two dense layers, and a layer normalization.
+We add a residual connections as in the original architecture~\citep{vaswani2017attention}.
+We consider five different positional encodings: none, classical sin/cos~\citep{vaswani2017attention}, RoPE~\citep{su2021roformer}, ALiBi~\citep{press2021train}, and the relative positional encoding from Transformer-XL~\citep{dai2019transformer}.
+
+\paragraph{Transformer (autoregressive)}
+
+A vanilla Transformer~\citep{vaswani2017attention}.
+We do not use empty tokens $\varnothing$ anymore, and the output is produced via the decoder (using causal masking).
+We use the same hyperparameters and positional encodings as for the Transformer encoder above.
+
+\paragraph{Convolutional Neural Network}
+
+A vanilla CNN, consisting of 5 convolutional layers with 32 channels each and a final MLP that produces the task output(s).
+We compute 2D convolutions over the time and (one-hot encoding) channel dimension.
+That is, the first kernel will consider the entire one-hot encoding at once for every time step.
+For all other kernel dimensions (time and filters), we sweep over the values $\{3, 5, 7, 11\}$.
+
+\subsection{Tasks}
+
+Here, we describe our tasks (listed in \cref{tab:tasks}) in more detail.
+As mentioned in \cref{sec:methods}, all tasks consist of an input sequence $\bm{x} \in L_I$ from which the models have to predict the target sequence $\bm{y} \in L_O$.
+We append $|\bm{y}|$ empty tokens $\varnothing$ to the input sequence, such that the models can process the entire input sequence before having to produce the output (\ie they know the input length before having to produce the output).
+Note that half of our tasks have an output length of 1 and are thus just standard classification tasks with the set of classes being the alphabet of the output language. 
+The networks still see one empty token $\varnothing$ at the end of the input string to signify that the input phase has finished and that the output must be computed.
+We do not consider \gls*{ndcf} tasks since the distinction between \gls*{dcf} and \gls*{ndcf} is fairly technical and does not fundamentally change the type of memory structure required (\ie a stack).
+
+\paragraph{\evenpairs{} (\gls*{regular})}
+
+Given a binary sequence, \eg $\bm{x} = aabba$, compute if the number of $ab$s and $ba$s is even.
+For $aabba$, we have one $ab$ and $ba$, meaning that the total number is 2 and thus even, \ie $\bm{y} = b$ (where we arbitrarily equate odd with $a$ and even with $b$).
+This task is equivalent to computing whether the first and last character of the string are equal.
+Therefore, the task is regular since we can solve it with a 2-state finite-state machine that looks at the first bit of the sequence and compares it with the last one.
+
+\paragraph{\modulararithmeticsimple{} (\gls*{regular})}
+
+Given a sequence of numbers in $\{0, 1, 2, 3, 4\}$ and operations in $\{+, -, \cdot\}$, compute the result modulo 5.
+For example, $\bm{x} = 1 + 2 - 4$ evaluates to $\bm{y} = 4$.
+Note that the length of the input sequences must be of odd.
+Therefore, if we sample an even length during the training/evaluation process, we return an input sequence of this length plus 1.
+This task is regular since we can solve it with a 5-state finite-state machine, which transitions for each new operation with the state being equal to the current result.
+
+\paragraph{\paritycheck{} (\gls*{regular})}
+
+Given a binary string, \eg $aaabba$, compute if the number of $b$s is even.
+The sequence $\bm{x} = aaabba$ contains 2 $b$s, which is even, \ie $\bm{y} = b$ (where we arbitrarily equate odd with $a$ and even with $b$).
+This task is regular since we can solve it with a 2-state finite-state machine, which transitions every time it sees a token different from its current state.
+
+\paragraph{\cyclenavigation{} (\gls*{regular})}
+
+Given a sequence of movements on a cycle of length 5, compute the end position.
+The movements are \textsc{STAY}, \textsc{INCREASE}, \textsc{DECREASE} and are represented as $\{0, 1, 2\}$.
+The agent always starts at position 0.
+For example, $010211$ means the agent stops at position $0 + 0 + 1 + 0 - 1 + 1 + 1$ = $2$, and the output class is $2$.
+This task is regular since we can solve it with a 5-state finite-state machine, similar to \modulararithmeticsimple{} (\gls*{regular}), as the task can be converted into a sum modulo 5.
+
+\paragraph{\modulararithmeticbrackets{} (\gls*{dcf})}
+
+Given a sequence of numbers in $\{0, 1, 2, 3, 4\}$, brackets, and operations in $\{+, -, \cdot\}$, compute the result modulo 5.
+For example, the sequence $\bm{x} = -(1 - 2) \cdot (4 - 3 \cdot (-2))$ evaluates to $\bm{y} = 0$.
+Note that we do not have the same problem of odd lengths as in \modulararithmeticsimple{} (\gls*{regular}), since we can use substrings of the form $(-z)$ with $z \in \{0, 1, 2, 3, 4\}$, which have length 4 and thus can be used to produce input strings of even length.
+The task is \gls*{dcf} since we can solve it with a 5-state finite-state machine and an external stack.
+That is, similar to the \modulararithmeticsimple{} (\gls*{regular}) task, the finite-state machine transitions for each new operation, with the state being equal to the current result.
+Moreover, the stack is used to handle brackets: The machine pushes if the current input token is an opening bracket, pops if it is a closing bracket, and uses no-ops to let the finite-state machine work otherwise.
+
+\paragraph{\reversestring{} (\gls*{dcf})}
+
+Given a binary string, \eg $\bm{x} = aabba$, compute its reverse, \ie $\bm{y} = abbaa$.
+The task is \gls*{dcf} since we can solve it by pushing the tokens of the input sequence on a stack until the first empty token $\varnothing$ appears and then popping the tokens from the stack, outputting the values one by one.
+This task cannot be solved with a finite-state machine since the number of possible outputs is infinite.
+
+\paragraph{\solveequation{} (\gls*{dcf})}
+
+Given an equation consisting of numbers in $\{0, 1, 2, 3, 4\}$, brackets, operations in $\{+, -, \cdot\}$, and an unknown variable $z$, compute the value of $z$ such that the equation holds modulo 5.
+For example, $\bm{x} = -(z - 2) \cdot (4 - 3 \cdot (-2)) = 0$ modulo 5 holds for $z = 1$, \ie $\bm{y} = 1$.
+This task is \gls*{dcf} since we can solve it by simulating all possible values of $x$ in a nondeterministic finite-state machine and producing each result using the same algorithm as in \modulararithmeticbrackets{} (\gls*{dcf}).
+Note that a nondeterministic finite-state machine can be simulated with a deterministic one, implying that this task is \gls*{dcf} and not \gls*{ndcf}.
+
+\paragraph{\stackmanipulation{} (\gls*{dcf})}
+
+Given a binary string representing a stack's content (given bottom-to-top) and a sequence of \pusha{}, \pushb{}, or \pop{} actions, execute the actions on the stack and return the final stack content (in a top-to-bottom manner, \ie as if popping the resulting stack).
+For example, executing the sequence \pop{} \pusha{} \pop{} on the stack $abbaa$, \ie $\bm{x} = abbaa~\pop{}~\pusha{}~\pop{}$, results in $\bm{y} = abba$.
+If a \pop{} action is called on an empty stack, the action is ignored.
+This task requires stack manipulation by design and is therefore \gls*{dcf}.
+
+\paragraph{\binaryaddition{} (\gls*{cs})}
+
+Given two binary numbers, \eg $10010$ and  $101$, compute their sum in base 2, \ie $\bm{y} = 10111$ for $\bm{x} = 10010 + 101$.
+The inputs and outputs are given in little-endian representation.
+The task is \gls*{cs} since it exhibits cross-serial dependencies because the two numbers are provided one after the other (and not bit-by-bit at the same time).
+
+\paragraph{\binarymultiplication{} (\gls*{cs})}
+
+Given two binary numbers, \eg $100$ and  $10110$, compute their product in base 2, \ie $\bm{y} = 1011000$ for $\bm{x} = 100 * 10110$.
+The inputs and outputs are given in little-endian representation.
+The task is \gls*{cs} since it exhibits cross-serial dependencies because the two numbers are provided one after the other (and not bit-by-bit at the same time).
+
+\paragraph{\computesqrt{} (\gls*{cs})}
+
+Given a binary number, \eg $101001$, compute the floor of its square root, \ie $\bm{y} = \lfloor \sqrt{101001} \rfloor = 101$.
+The inputs and outputs are given in little-endian representation. This task is \gls*{cs} since the digit-by-digit algorithms to compute the integer square root require many sequence manipulations, including binary multiplications, which is a CS task.
+
+\paragraph{\duplicatestring{} (\gls*{cs})}
+
+Given a binary string, \eg $\bm{x} = abaab$, output the string twice, \ie $\bm{y} = abaababaab$.
+This task is \gls*{cs} since it corresponds to the well-known language $\{ww~|~w~\mathrm{is~a~word}\}$ (\cf \cref{sec:background}), which is \gls*{cs}.
+
+\paragraph{\missingduplicate{} (\gls*{cs})}
+
+The input is a binary string of the form $ww$ where $w$ is itself a binary string. One token in this string has been hidden, and the network must find out which one it is, by looking at the value at the same position but on the other side of the string. For instance, if $\bm{x} = ab\_aba$ (\ie $w = aba$), then $\bm{y} = a$.
+This task is \gls*{cs} since it requires on the recognition of the well-known language $\{ww~|~w~\mathrm{is~a~word}\}$ (\cf \cref{sec:background}), which is \gls*{cs}.
+
+\paragraph{\oddsfirst{} (\gls*{cs})}
+
+Given a binary string $t_1 ... t_n$, output $t_1t_3t_5...t_2t_4t_6...$.
+For example, the output corresponding to $\bm{x} = aaabaa$ is $\bm{y} = aaaaba$.
+The task is \gls*{cs} because it exhibits cross-serial dependencies (the output is the interleaved input).
+
+\paragraph{\bucketsort{} (\gls*{cs})}
+
+Given a string over an alphabet of fixed size (5 in our case), return the sorted string.
+Since the alphabet has a fixed size, the task can be solved via bucket sort, which only requires a finite amount of counters (\ie 5 counters in our case).
+For example, the output corresponding to $\bm{x} = 421302214$ is $\bm{y} = 011222344$.
+The task is \gls*{cs} because it requires multiple counters that keep track of the number of occurrences for every token.
+
+\begin{table}
+  \caption{
+    Our tasks with their level in the Chomsky hierarchy and example input/output pairs.
+    The $\dagger$ denotes permutation-invariant tasks; the $\star$ denotes counting tasks; the $\circ$ denotes tasks that require a nondeterministic controller; and the $\times$ denotes tasks that require superlinear running time in terms of the input length.
+  }
+  \label{tab:tasks}
+  \begin{center}
+    \resizebox{\columnwidth}{!}{\input{tables/tasks}}
+  \end{center}
+\end{table}
+
+\subsection{Problem setup}
+\label{sec:experimental-details:problem-setup}
+
+We now provide the full formalization of our problem setup (described in \cref{sec:methods}).
+\cref{alg:pipeline} illustrates our training procedure.
+We train on sequences of length $\ell \sim \mathcal{U}(1, N)$, with $N = 40$ (using batches of size 128).
+For testing, we consider sequences of length sampled from $\mathcal{U}(N + 1, M)$, with $M = 500$.
+In general, we report the score, which we define as the per-sequence accuracy $A$ (see \cref{sec:methods}) averaged over all sequences of unseen length, \ie $\mathrm{score} := \frac{1}{M - N} \sum_{\ell = N + 1}^M A(\bm{x}, \bm{y})$.
+We use the Adam optimizer~\citep{kingma2015adam} with default hyperparameters for \num{1000000} steps, which we have found to be sufficient to achieve a near-optimal training performance for all tasks and architectures.
+As described in \cref{alg:pipeline}, we augment our input sequences $\bm{x}$ with $m$ empty tokens $\varnothing$, where $m$ is the length of the corresponding target sequence $\bm{y}$, so that the networks only need to start outputting after they have consumed the entire input sequence.
+Moreover, we add computational tokens (which are different from the empty tokens $\varnothing$) to the input sequence $\bm{x}$ for the Tape-RNN to enable it to perform memory operations without having to output the result.
+In general, we run all experiments with 10 different random seeds (used for network parameter initialization) and three learning rates (\num{1e-4}, \num{3e-4} and \num{5e-4}), and we report the result obtained by the hyperparameters with the maximum score (means and standard deviations in \cref{sec:additional-experiments}).
+However, for Transformers, NDStack-RNNs, and Tape-RNNs we sweep over additional hyperparameters:
+For Transformers we consider five different positional encodings, for the NDStack-RNN we optionally read from internal states of the nondeterministic stack (one of the improvements proposed by \citet{dusell2022learning}) and sweep over 2 and 4 symbols, and for the Tape-RNN we consider various numbers of computation tokens (0, $\ell$, or $2\ell$), and various numbers of tapes (1 and 4).
+
+\begin{algorithm}
+    \DontPrintSemicolon
+    \KwInput{model $p_\theta(\cdot|\bm{x})$ with parameters $\parameters$, learning rate $\alpha$, number of training steps $S$}
+    Initialize parameters $\parameters$ \\
+    \For{$i\gets1$ \KwTo $S$}{
+        Sample length $\ell$ from $\mathcal{U}(1, 40)$ \tcc*{$\ell = 3$}
+        Sample sequence $\bm{x}$ of length $\ell$ from the task's input grammar \tcc*{$\bm{x} = 011$ for $\ell = 3$}
+        Compute the corresponding output sequence $\bm{y}$ of length $m$ \tcc*{$\bm{y} = 110$ with $m = 3$}
+        Pad $\bm{x}$ with $m$ empty tokens $\varnothing$ such that the model only needs to start outputting \emph{after} having consumed the entire input sequence, \ie $\bm{x} \gets \bm{x} \cdot \varnothing \ldots \varnothing$ \tcc*{$\bm{x} = 011\varnothing\varnothing\varnothing$}
+        Set the output to empty sequence of length $m$, \ie $\bm{o} \gets \varnothing \ldots \varnothing$ \\
+        \For{$t\gets 1$ \KwTo $m$}{
+            Compute the output probability distribution $o_t \gets \model(\cdot|\bm{x}_{1:\ell + t})$ \tcc*{$o_t \in \mathbb{R}^2$}
+        }
+        Compute the cross-entropy loss (averaged over output tokens) $\mathcal{C} \gets -\frac{1}{m}\sum_{t=1}^m y_t^\top \log o_t$ \\
+        Update the parameters with gradient descent $\theta \gets \theta - \alpha \nabla \mathcal{C}$ \\
+        Compute the per-sequence accuracy $A \gets \frac{1}{m} \sum_{t=1}^m \mathds{1}\left[\argmax_j y_{tj} = \argmax_j o_{tj} \right]$
+    }
+    \caption{
+        Training pipeline for our sequence prediction tasks.
+        The comments (in blue) show an example output for the \reversestring{} (\gls*{dcf}) task.
+    }
+    \label{alg:pipeline}
+\end{algorithm}
+
+\subsection{Computational resources}
+\label{sec:experimental-details:computational-resources}
+
+We implemented our evaluation suite in JAX \citep{bradbury2018jax} using the DeepMind JAX ecosystem \citep{babuschkin2020deepmind, hessel2020optax, hennigan2020haiku}.
+We make all of our code publicly available at \url{https://github.com/deepmind/neural_networks_chomsky_hierarchy}.
+We ran each task-architecture-hyperparameter triplet on a single TPU on our internal cluster. 
+For RNNs, Stack-RNNs, LSTMs and Stack-LSTMs, the hyperparameters we have used are learning rates and seeds, which gives $15~(\mathrm{tasks}) \cdot 4~(\mathrm{models}) \cdot 3~(\mathrm{learning~rates}) \cdot 10~(\mathrm{seeds}) = 1800$ TPU-units.
+For Tape-RNNs, the hyperparameters we have used are the learning rate, the number of computation steps tokens, the number of tapes, and the random seeds, which yields $15~(\mathrm{tasks}) \cdot 3~(\mathrm{learning~rates}) \cdot 3~(\mathrm{computation~steps}) \cdot 2~(\mathrm{tapes}) \cdot 10~(\mathrm{seeds}) = 2700$ TPU-units.
+For Transformers (encoder and autoregressive), the hyperparameters we have used are the learning rate, the positional encodings, and the random seeds, which gives $15~(\mathrm{tasks}) \cdot 2~(\mathrm{models}) \cdot 5~(\mathrm{positional~encodings}) \cdot 3~(\mathrm{learning~rates}) \cdot 10~(\mathrm{seeds}) = 4500$ TPU-units.
+For the NDStack-RNN, the hyperparameters we have used are the learning rate, the number of stack symbols, and the random seeds, which gives $15~(\mathrm{tasks}) \cdot 2~(\mathrm{number~of~symbols}) \cdot 3~(\mathrm{learning~rates}) \cdot 10~(\mathrm{seeds}) = 900$ TPU-units.
+Moreover, we used an additional $300$ TPU-units for the phase transition experiment (\cref{sec:additional-experiments:phase-transition}).
+For the CNN experiment, we used $15~(\mathrm{tasks}) \cdot 4~(\mathrm{kernel~sizes}) \cdot 3~(\mathrm{learning~rates}) \cdot 10~(\mathrm{seeds}) = 1800$ TPU-units.
+For the scaling laws experiment, we used $15~(\mathrm{tasks}) \cdot 3~(\mathrm{training~steps}) \cdot 5~(\mathrm{num~layers}) \cdot 3~(\mathrm{learning~rates}) \cdot 10~(\mathrm{seeds}) = 6750$ TPU-units.
+Finally, for the autoregresive experiments (excluding the autoregressive Transformer), we used $8~(\mathrm{tasks}) \cdot 3~(\mathrm{learning~rates}) \cdot 10~(\mathrm{seeds}) = 240$ TPU-units for the RNNs, Stack-RNNs, and LSTMs, \ie $720$ TPU-units, and $8~(\mathrm{tasks}) \cdot 3~(\mathrm{computation~steps}) \cdot 2~(\mathrm{tapes}) \cdot 3~(\mathrm{learning~rates}) \cdot 10~(\mathrm{seeds}) = 1440$ TPU-units for the Tape-RNNs.
+Thus, in total we used $\num{20910}$ TPU-units.
+We report all the running times, for each task and architecture, in \cref{tab:running_times}.
+Note that we aggregated the results over the hyperparameters, which explains the high standard deviation for Transformers (five different positional encodings) and Tape-RNN (three different numbers of computation steps tokens, two different numbers of tapes).
+
+The NDStack-RNN is comparably slow to train. It is roughly four times slower than a classical
+Stack-RNN, due to the computation of the big tensor $\gamma$, denoting the transition weights between
+nodes. Furthermore, this tensor takes a lot of space in memory, \ie the number of values it
+contains is, once unrolled on the whole trajectory, proportional to $(l+m)^3$, where l and m are the
+length of the input and output sequences, respectively. Thus, for our training range of 40 and a task
+where the output length is equal to the input length (\eg Reverse String (DCF)), the required
+space is proportional to $(40 + 40)^3 = 512 000$. Therefore, with a batch size of 128 and 16 possible
+actions (\ie state-symbol pairs), the tensor is roughly of size 33.5Gb using float32 representation,
+which exceeds the memory size of our GPUs. Consequently, we reduced the batch size to 16 (\ie 8
+times smaller than normal) for this architecture.
+
+\begin{table}
+  \caption{
+    Mean and standard deviation of the running times (in hours) for all the architectures and tasks.
+    The $\dagger$ denotes permutation-invariant tasks; the $\star$ denotes counting tasks; the $\circ$ denotes tasks that require a nondeterministic controller; and the $\times$ denotes tasks that require superlinear running time in terms of the input length.
+  }
+  \label{tab:running_times}
+  \begin{center}
+    \resizebox{\columnwidth}{!}{\input{tables/running_times}}
+  \end{center}
+\end{table}

@@ -13,7 +13,13 @@ We demonstrate that grouping tasks according to the Chomsky hierarchy allows us 
 This includes negative results where even extensive amounts of data and training time never led to any non-trivial generalization, despite models having sufficient capacity to perfectly fit the training data.
 Our results show that, for our subset of tasks, RNNs and Transformers fail to generalize on non-regular tasks, LSTMs can solve regular and counter-language tasks, and only networks augmented with structured memory (such as a stack or memory tape) can successfully generalize on context-free and context-sensitive tasks.
 
-It is based on [JAX](https://jax.readthedocs.io) and [Haiku](https://dm-haiku.readthedocs.io) and contains all code, datasets, and models necessary to reproduce the paper's results. 
+It is based on [PyTorch](https://pytorch.org) and [NumPy](https://numpy.org) and contains all code, datasets, and models necessary to reproduce the paper's results.
+
+
+## Quick start
+
+- Install in editable mode using `pip install . -e`
+- Run example like `python -m nnch.experiments.example`
 
 
 ## Content
@@ -45,59 +51,11 @@ It is based on [JAX](https://jax.readthedocs.io) and [Haiku](https://dm-haiku.re
 `tasks` contains all tasks, organized in their Chomsky hierarchy levels (regular, dcf, cs).
 They all inherit the abstract class `GeneralizationTask`, defined in `tasks/task.py`.
 
-`models` contains all the models we use, written in [jax](https://github.com/google/jax) and [haiku](https://github.com/deepmind/dm-haiku), two open source libraries.
+`models` contains all the models we use, written in [PyTorch](https://pytorch.org), a popular open source deep learning framework.
 
 `training` contains the code for training models and evaluating them on a wide range of lengths.
 We also included an example to train and evaluate an RNN on the Even Pairs task.
-We use [optax](https://github.com/deepmind/optax) for our optimizers.
-
-
-## Installation
-
-Clone the source code into a local directory:
-```bash
-git clone https://github.com/google-deepmind/neural_networks_chomsky_hierarchy.git
-cd neural_networks_chomsky_hierarchy
-```
-
-`pip install -r requirements.txt` will install all required dependencies.
-This is best done inside a [conda environment](https://www.anaconda.com/).
-To that end, install [Anaconda](https://www.anaconda.com/download#downloads).
-Then, create and activate the conda environment:
-```bash
-conda create --name nnch
-conda activate nnch
-```
-
-Install `pip` and use it to install all the dependencies:
-```bash
-conda install pip
-pip install -r requirements.txt
-```
-
-If you have a GPU available (highly recommended for fast training), then you can install JAX with CUDA support.
-```bash
-pip install --upgrade "jax[cuda12_pip]" -f https://storage.googleapis.com/jax-releases/jax_cuda_releases.html
-```
-Note that the jax version must correspond to the existing CUDA installation you wish to use (CUDA 12 in the example above).
-Please see the [JAX documentation](https://github.com/google/jax#installation) for more details.
-
-
-
-
-
-## Usage
-
-Before running any code, make sure to activate the conda environment and set the `PYTHONPATH`:
-```bash
-conda activate nnch
-export PYTHONPATH=$(pwd)/..
-```
-
-We provide an example of a training and evaluation run at:
-```bash
-python experiments/example.py
-```
+We use PyTorch's built-in optimizers for training.
 
 
 ## Citing This Work

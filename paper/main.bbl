@@ -1,0 +1,627 @@
+\begin{thebibliography}{94}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ackerman \& Cybenko(2020)Ackerman and Cybenko]{ackermann2020survey}
+Joshua Ackerman and George Cybenko.
+\newblock A survey of neural networks and formal languages.
+\newblock \emph{CoRR}, 2020.
+
+\bibitem[Anil et~al.(2022)Anil, Wu, Andreassen, Lewkowycz, Misra, Ramasesh,
+  Slone, Gur{-}Ari, Dyer, and Neyshabur]{anil2022exploring}
+Cem Anil, Yuhuai Wu, Anders Andreassen, Aitor Lewkowycz, Vedant Misra, Vinay~V.
+  Ramasesh, Ambrose Slone, Guy Gur{-}Ari, Ethan Dyer, and Behnam Neyshabur.
+\newblock Exploring length generalization in large language models.
+\newblock \emph{CoRR}, 2022.
+
+\bibitem[Babuschkin et~al.(2020)Babuschkin, Baumli, Bell, Bhupatiraju, Bruce,
+  Buchlovsky, Budden, Cai, Clark, Danihelka, Fantacci, Godwin, Jones, Hennigan,
+  Hessel, Kapturowski, Keck, Kemaev, King, Martens, Mikulik, Norman, Quan,
+  Papamakarios, Ring, Ruiz, Sanchez, Schneider, Sezener, Spencer, Srinivasan,
+  Stokowiec, and Viola]{babuschkin2020deepmind}
+Igor Babuschkin, Kate Baumli, Alison Bell, Surya Bhupatiraju, Jake Bruce, Peter
+  Buchlovsky, David Budden, Trevor Cai, Aidan Clark, Ivo Danihelka, Claudio
+  Fantacci, Jonathan Godwin, Chris Jones, Tom Hennigan, Matteo Hessel, Steven
+  Kapturowski, Thomas Keck, Iurii Kemaev, Michael King, Lena Martens, Vladimir
+  Mikulik, Tamara Norman, John Quan, George Papamakarios, Roman Ring, Francisco
+  Ruiz, Alvaro Sanchez, Rosalia Schneider, Eren Sezener, Stephen Spencer,
+  Srivatsan Srinivasan, Wojciech Stokowiec, and Fabio Viola.
+\newblock The {D}eep{M}ind {JAX} {E}cosystem, 2020.
+\newblock URL \url{http://github.com/deepmind}.
+
+\bibitem[Bahdanau et~al.(2015)Bahdanau, Cho, and Bengio]{bahdanau2015neural}
+Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio.
+\newblock Neural machine translation by jointly learning to align and
+  translate.
+\newblock In \emph{3rd International Conference on Learning Representations},
+  2015.
+
+\bibitem[Bansal et~al.(2022)Bansal, Schwarzschild, Borgnia, Emam, Huang,
+  Goldblum, and Goldstein]{bansal2022endtoend}
+Arpit Bansal, Avi Schwarzschild, Eitan Borgnia, Zeyad Emam, Furong Huang, Micah
+  Goldblum, and Tom Goldstein.
+\newblock End-to-end algorithm synthesis with recurrent networks: Logical
+  extrapolation without overthinking.
+\newblock \emph{CoRR}, 2022.
+
+\bibitem[Battaglia et~al.(2018)Battaglia, Hamrick, Bapst, Sanchez{-}Gonzalez,
+  Zambaldi, Malinowski, Tacchetti, Raposo, Santoro, Faulkner,
+  G{\"{u}}l{\c{c}}ehre, Song, Ballard, Gilmer, Dahl, Vaswani, Allen, Nash,
+  Langston, Dyer, Heess, Wierstra, Kohli, Botvinick, Vinyals, Li, and
+  Pascanu]{battaglia2018relational}
+Peter~W. Battaglia, Jessica~B. Hamrick, Victor Bapst, Alvaro
+  Sanchez{-}Gonzalez, Vin{\'{\i}}cius~Flores Zambaldi, Mateusz Malinowski,
+  Andrea Tacchetti, David Raposo, Adam Santoro, Ryan Faulkner, {\c{C}}aglar
+  G{\"{u}}l{\c{c}}ehre, H.~Francis Song, Andrew~J. Ballard, Justin Gilmer,
+  George~E. Dahl, Ashish Vaswani, Kelsey~R. Allen, Charles Nash, Victoria
+  Langston, Chris Dyer, Nicolas Heess, Daan Wierstra, Pushmeet Kohli,
+  Matthew~M. Botvinick, Oriol Vinyals, Yujia Li, and Razvan Pascanu.
+\newblock Relational inductive biases, deep learning, and graph networks.
+\newblock \emph{CoRR}, 2018.
+
+\bibitem[Bhattamishra et~al.(2020)Bhattamishra, Ahuja, and
+  Goyal]{bhattamishra2020ability}
+Satwik Bhattamishra, Kabir Ahuja, and Navin Goyal.
+\newblock On the ability and limitations of transformers to recognize formal
+  languages.
+\newblock In \emph{Proceedings of the 2020 Conference on Empirical Methods in
+  Natural Language Processing}, 2020.
+
+\bibitem[Bod{\'{e}}n \& Wiles(2000)Bod{\'{e}}n and Wiles]{boden2000context}
+Mikael Bod{\'{e}}n and Janet Wiles.
+\newblock Context-free and context-sensitive dynamics in recurrent neural
+  networks.
+\newblock \emph{Connect. Sci.}, 2000.
+
+\bibitem[Bod{\'{e}}n \& Wiles(2002)Bod{\'{e}}n and Wiles]{boden2002learning}
+Mikael Bod{\'{e}}n and Janet Wiles.
+\newblock On learning context-free and context-sensitive languages.
+\newblock \emph{{IEEE} Trans. Neural Networks}, 2002.
+
+\bibitem[Bradbury et~al.(2018)Bradbury, Frostig, Hawkins, Johnson, Leary,
+  Maclaurin, Necula, Paszke, Vander{P}las, Wanderman-{M}ilne, and
+  Zhang]{bradbury2018jax}
+James Bradbury, Roy Frostig, Peter Hawkins, Matthew~James Johnson, Chris Leary,
+  Dougal Maclaurin, George Necula, Adam Paszke, Jake Vander{P}las, Skye
+  Wanderman-{M}ilne, and Qiao Zhang.
+\newblock {JAX}: composable transformations of {P}ython+{N}um{P}y programs,
+  2018.
+\newblock URL \url{http://github.com/google/jax}.
+
+\bibitem[Chen et~al.(2018)Chen, Gilroy, Maletti, May, and
+  Knight]{chen2018recurrent}
+Yining Chen, Sorcha Gilroy, Andreas Maletti, Jonathan May, and Kevin Knight.
+\newblock Recurrent neural networks as weighted language recognizers.
+\newblock In \emph{Proceedings of the 2018 Conference of the North American
+  Chapter of the Association for Computational Linguistics: Human Language
+  Technologies}, 2018.
+
+\bibitem[Chiang \& Cholak(2022)Chiang and Cholak]{chiangparitycheck}
+David Chiang and Peter Cholak.
+\newblock Overcoming a theoretical limitation of self-attention, 2022.
+\newblock URL \url{https://arxiv.org/abs/2202.12172}.
+
+\bibitem[Cho et~al.(2014)Cho, van Merrienboer, G{\"{u}}l{\c{c}}ehre, Bahdanau,
+  Bougares, Schwenk, and Bengio]{cho2014learning}
+Kyunghyun Cho, Bart van Merrienboer, {\c{C}}aglar G{\"{u}}l{\c{c}}ehre, Dzmitry
+  Bahdanau, Fethi Bougares, Holger Schwenk, and Yoshua Bengio.
+\newblock Learning phrase representations using {RNN} encoder-decoder for
+  statistical machine translation.
+\newblock In \emph{Proceedings of the 2014 Conference on Empirical Methods in
+  Natural Language Processing}, 2014.
+
+\bibitem[Chomsky(1956)]{chomsky1956three}
+Noam Chomsky.
+\newblock Three models for the description of language.
+\newblock \emph{{IRE} Trans. Inf. Theory}, 1956.
+
+\bibitem[Dai et~al.(2019)Dai, Yang, Yang, Carbonell, Le, and
+  Salakhutdinov]{dai2019transformer}
+Zihang Dai, Zhilin Yang, Yiming Yang, Jaime~G. Carbonell, Quoc~Viet Le, and
+  Ruslan Salakhutdinov.
+\newblock Transformer-xl: Attentive language models beyond a fixed-length
+  context.
+\newblock In \emph{Proceedings of the 57th Conference of the Association for
+  Computational Linguistics}, 2019.
+
+\bibitem[Danihelka et~al.(2016)Danihelka, Wayne, Uria, Kalchbrenner, and
+  Graves]{danihelka2016associative}
+Ivo Danihelka, Greg Wayne, Benigno Uria, Nal Kalchbrenner, and Alex Graves.
+\newblock Associative long short-term memory.
+\newblock In \emph{Proceedings of the 33nd International Conference on Machine
+  Learning}, 2016.
+
+\bibitem[Das et~al.(1992{\natexlab{a}})Das, Giles, and Sun]{das1992learning}
+Sreerupa Das, C.~Lee Giles, and Guo-Zheng Sun.
+\newblock Learning context-free grammars: Capabilities and limitations of a
+  recurrent neural network with an external stack memory.
+\newblock In \emph{Fourteenth Annual Conference of the Cognitive Science
+  Society}, 1992{\natexlab{a}}.
+
+\bibitem[Das et~al.(1992{\natexlab{b}})Das, Giles, and Sun]{das1992using}
+Sreerupa Das, C.~Lee Giles, and Guo{-}Zheng Sun.
+\newblock Using prior knowledge in a {NNPDA} to learn context-free languages.
+\newblock In \emph{Advances in Neural Information Processing Systems 5},
+  1992{\natexlab{b}}.
+
+\bibitem[Dawid(1984)]{dawid1984present}
+A.~Philip Dawid.
+\newblock Present position and potential developments: Some personal views:
+  Statistical theory: The prequential approach.
+\newblock \emph{Journal of the Royal Statistical Society. Series A (General)},
+  1984.
+
+\bibitem[DuSell \& Chiang(2020)DuSell and Chiang]{dusell2020learning}
+Brian DuSell and David Chiang.
+\newblock Learning context-free languages with nondeterministic stack rnns.
+\newblock In \emph{Proceedings of the 24th Conference on Computational Natural
+  Language Learning}, 2020.
+
+\bibitem[DuSell \& Chiang(2022)DuSell and Chiang]{dusell2022learning}
+Brian DuSell and David Chiang.
+\newblock Learning hierarchical structures with differentiable nondeterministic
+  stacks.
+\newblock In \emph{The Tenth International Conference on Learning
+  Representations}, 2022.
+
+\bibitem[Ebrahimi et~al.(2020)Ebrahimi, Gelda, and Zhang]{ebrahimi2020how}
+Javid Ebrahimi, Dhruv Gelda, and Wei Zhang.
+\newblock How can self-attention networks recognize dyck-n languages?
+\newblock In \emph{Findings of the Association for Computational Linguistics},
+  2020.
+
+\bibitem[Elman(1990)]{elman1990finding}
+Jeffrey~L. Elman.
+\newblock Finding structure in time.
+\newblock \emph{Cogn. Sci.}, 1990.
+
+\bibitem[Freivalds \& Liepins(2017)Freivalds and
+  Liepins]{freivalds2017improving}
+Karlis Freivalds and Renars Liepins.
+\newblock Improving the neural {GPU} architecture for algorithm learning.
+\newblock \emph{CoRR}, 2017.
+
+\bibitem[Gers \& Schmidhuber(2001)Gers and Schmidhuber]{gers2001lstm}
+Felix~A. Gers and J{\"{u}}rgen Schmidhuber.
+\newblock {LSTM} recurrent networks learn simple context-free and
+  context-sensitive languages.
+\newblock \emph{{IEEE} Trans. Neural Networks}, 2001.
+
+\bibitem[Giles et~al.(1992)Giles, Miller, Chen, Chen, Sun, and
+  Lee]{giles1992learning}
+C.~Lee Giles, Clifford~B. Miller, Dong Chen, Hsing{-}Hen Chen, Guo{-}Zheng Sun,
+  and Yee{-}Chun Lee.
+\newblock Learning and extracting finite state automata with second-order
+  recurrent neural networks.
+\newblock \emph{Neural Comput.}, 1992.
+
+\bibitem[Goldberg(1989)]{goldberg1989genetic}
+David~E. Goldberg.
+\newblock \emph{Genetic Algorithms in Search Optimization and Machine
+  Learning}.
+\newblock Addison-Wesley, 1989.
+
+\bibitem[Gomez et~al.(2008)Gomez, Schmidhuber, and
+  Miikkulainen]{gomez2008accelerated}
+Faustino~J. Gomez, J{\"{u}}rgen Schmidhuber, and Risto Miikkulainen.
+\newblock Accelerated neural evolution through cooperatively coevolved
+  synapses.
+\newblock \emph{J. Mach. Learn. Res.}, 2008.
+
+\bibitem[Graves(2016)]{graves2016adaptive}
+Alex Graves.
+\newblock Adaptive computation time for recurrent neural networks.
+\newblock \emph{CoRR}, 2016.
+
+\bibitem[Graves et~al.(2014)Graves, Wayne, and Danihelka]{graves2014neural}
+Alex Graves, Greg Wayne, and Ivo Danihelka.
+\newblock Neural turing machines.
+\newblock \emph{CoRR}, 2014.
+
+\bibitem[Graves et~al.(2016)Graves, Wayne, Reynolds, Harley, Danihelka,
+  Grabska{-}Barwinska, Colmenarejo, Grefenstette, Ramalho, Agapiou, Badia,
+  Hermann, Zwols, Ostrovski, Cain, King, Summerfield, Blunsom, Kavukcuoglu, and
+  Hassabis]{graves2016hybrid}
+Alex Graves, Greg Wayne, Malcolm Reynolds, Tim Harley, Ivo Danihelka, Agnieszka
+  Grabska{-}Barwinska, Sergio~Gomez Colmenarejo, Edward Grefenstette, Tiago
+  Ramalho, John~P. Agapiou, Adri{\`{a}}~Puigdom{\`{e}}nech Badia, Karl~Moritz
+  Hermann, Yori Zwols, Georg Ostrovski, Adam Cain, Helen King, Christopher
+  Summerfield, Phil Blunsom, Koray Kavukcuoglu, and Demis Hassabis.
+\newblock Hybrid computing using a neural network with dynamic external memory.
+\newblock \emph{Nat.}, 2016.
+
+\bibitem[Grefenstette et~al.(2015)Grefenstette, Hermann, Suleyman, and
+  Blunsom]{grefenstette2015learning}
+Edward Grefenstette, Karl~Moritz Hermann, Mustafa Suleyman, and Phil Blunsom.
+\newblock Learning to transduce with unbounded memory.
+\newblock In \emph{Advances in Neural Information Processing Systems 28}, 2015.
+
+\bibitem[G{\"{u}}l{\c{c}}ehre et~al.(2018)G{\"{u}}l{\c{c}}ehre, Chandar, Cho,
+  and Bengio]{gulcehre2018dynamic}
+{\c{C}}aglar G{\"{u}}l{\c{c}}ehre, Sarath Chandar, Kyunghyun Cho, and Yoshua
+  Bengio.
+\newblock Dynamic neural turing machine with continuous and discrete addressing
+  schemes.
+\newblock \emph{Neural Comput.}, 2018.
+
+\bibitem[Hahn(2020)]{hahn2020theoretical}
+Michael Hahn.
+\newblock Theoretical limitations of self-attention in neural sequence models.
+\newblock \emph{Trans. Assoc. Comput. Linguistics}, 2020.
+
+\bibitem[Hao et~al.(2018)Hao, Merrill, Angluin, Frank, Amsel, Benz, and
+  Mendelsohn]{hao2018context}
+Yiding Hao, William Merrill, Dana Angluin, Robert Frank, Noah Amsel, Andrew
+  Benz, and Simon Mendelsohn.
+\newblock Context-free transductions with neural stacks.
+\newblock In \emph{Proceedings of the Workshop: Analyzing and Interpreting
+  Neural Networks for NLP}, 2018.
+
+\bibitem[Hao et~al.(2022)Hao, Angluin, and Frank]{hao2022formal}
+Yiding Hao, Dana Angluin, and Robert Frank.
+\newblock Formal language recognition by hard attention transformers:
+  Perspectives from circuit complexity.
+\newblock \emph{CoRR}, 2022.
+
+\bibitem[Hennigan et~al.(2020)Hennigan, Cai, Norman, and
+  Babuschkin]{hennigan2020haiku}
+Tom Hennigan, Trevor Cai, Tamara Norman, and Igor Babuschkin.
+\newblock {H}aiku: {S}onnet for {JAX}, 2020.
+\newblock URL \url{http://github.com/deepmind/dm-haiku}.
+
+\bibitem[Hessel et~al.(2020)Hessel, Budden, Viola, Rosca, Sezener, and
+  Hennigan]{hessel2020optax}
+Matteo Hessel, David Budden, Fabio Viola, Mihaela Rosca, Eren Sezener, and Tom
+  Hennigan.
+\newblock Optax: composable gradient transformation and optimisation, in jax!,
+  2020.
+\newblock URL \url{http://github.com/deepmind/optax}.
+
+\bibitem[Hochreiter \& Schmidhuber(1997)Hochreiter and
+  Schmidhuber]{hochreiter1997long}
+Sepp Hochreiter and J{\"{u}}rgen Schmidhuber.
+\newblock Long short-term memory.
+\newblock \emph{Neural Comput.}, 1997.
+
+\bibitem[Holland(1992)]{holland992adaptation}
+John~H. Holland.
+\newblock \emph{Adaptation in Natural and Artificial Systems: An Introductory
+  Analysis with Applications to Biology, Control, and Artificial Intelligence}.
+\newblock {MIT} Press, 1992.
+
+\bibitem[H{\"{o}}lldobler et~al.(1997)H{\"{o}}lldobler, Kalinke, and
+  Lehmann]{holldobler1997designing}
+Steffen H{\"{o}}lldobler, Yvonne Kalinke, and Helko Lehmann.
+\newblock Designing a counter: Another case study of dynamics and activation
+  landscapes in recurrent networks.
+\newblock In \emph{Advances in Artificial Intelligence, 21st Annual German
+  Conference on Artificial Intelligence}, 1997.
+
+\bibitem[Joulin \& Mikolov(2015)Joulin and Mikolov]{joulin2015inferring}
+Armand Joulin and Tom{\'{a}}s Mikolov.
+\newblock Inferring algorithmic patterns with stack-augmented recurrent nets.
+\newblock In \emph{Advances in Neural Information Processing Systems 28}, 2015.
+
+\bibitem[Kaiser \& Sutskever(2016)Kaiser and Sutskever]{kaiser2015neural}
+Lukasz Kaiser and Ilya Sutskever.
+\newblock Neural gpus learn algorithms.
+\newblock In \emph{4th International Conference on Learning Representations},
+  2016.
+
+\bibitem[Kalchbrenner et~al.(2016)Kalchbrenner, Danihelka, and
+  Graves]{kalchbrenner2015grid}
+Nal Kalchbrenner, Ivo Danihelka, and Alex Graves.
+\newblock Grid long short-term memory.
+\newblock In \emph{4th International Conference on Learning Representations},
+  2016.
+
+\bibitem[Kaplan et~al.(2020)Kaplan, McCandlish, Henighan, Brown, Chess, Child,
+  Gray, Radford, Wu, and Amodei]{kaplan2020scaling}
+Jared Kaplan, Sam McCandlish, Tom Henighan, Tom~B. Brown, Benjamin Chess, Rewon
+  Child, Scott Gray, Alec Radford, Jeffrey Wu, and Dario Amodei.
+\newblock Scaling laws for neural language models.
+\newblock \emph{CoRR}, 2020.
+
+\bibitem[Kingma \& Ba(2015)Kingma and Ba]{kingma2015adam}
+Diederik~P. Kingma and Jimmy Ba.
+\newblock Adam: {A} method for stochastic optimization.
+\newblock In \emph{3rd International Conference on Learning Representations},
+  2015.
+
+\bibitem[Korsky \& Berwick(2019)Korsky and Berwick]{korsky2019computational}
+Samuel~A. Korsky and Robert~C. Berwick.
+\newblock On the computational power of rnns.
+\newblock \emph{CoRR}, 2019.
+
+\bibitem[Kurach et~al.(2016)Kurach, Andrychowicz, and
+  Sutskever]{kurach2016neural}
+Karol Kurach, Marcin Andrychowicz, and Ilya Sutskever.
+\newblock Neural random-access machines.
+\newblock In \emph{4th International Conference on Learning Representations},
+  2016.
+
+\bibitem[Liang et~al.(2013)Liang, Jordan, and Klein]{liang2013learning}
+Percy Liang, Michael~I. Jordan, and Dan Klein.
+\newblock Learning dependency-based compositional semantics.
+\newblock \emph{Comput. Linguistics}, 2013.
+
+\bibitem[Mali et~al.(2021)Mali, Ororbia, Kifer, and Giles]{mali2021recognizing}
+Ankur~Arjun Mali, Alexander Ororbia, Daniel Kifer, and C.~Lee Giles.
+\newblock Recognizing long grammatical sequences using recurrent networks
+  augmented with an external differentiable stack.
+\newblock In \emph{Proceedings of the 15th International Conference on
+  Grammatical Inference}, 2021.
+
+\bibitem[Merrill(2019)]{merrill2019sequential}
+William Merrill.
+\newblock Sequential neural networks as automata.
+\newblock \emph{CoRR}, 2019.
+
+\bibitem[Merrill \& Sabharwal(2022)Merrill and
+  Sabharwal]{merrill2022logprecision}
+William Merrill and Ashish Sabharwal.
+\newblock Log-precision transformers are constant-depth uniform threshold
+  circuits.
+\newblock \emph{CoRR}, 2022.
+
+\bibitem[Merrill et~al.(2020)Merrill, Weiss, Goldberg, Schwartz, Smith, and
+  Yahav]{merrill2020formal}
+William Merrill, Gail Weiss, Yoav Goldberg, Roy Schwartz, Noah~A. Smith, and
+  Eran Yahav.
+\newblock A formal hierarchy of {RNN} architectures.
+\newblock In \emph{Proceedings of the 58th Annual Meeting of the Association
+  for Computational Linguistics}, 2020.
+
+\bibitem[Minsky(1967)]{minsky1967computation}
+Marvin~L. Minsky.
+\newblock \emph{Computation: Finite and Infinite Machines}.
+\newblock Prentice-Hall, Inc., 1967.
+
+\bibitem[Mitchell(1980)]{mitchell1980need}
+Tom~M. Mitchell.
+\newblock The need for biases in learning generalizations.
+\newblock Technical report, Rutgers University, 1980.
+
+\bibitem[Mozer \& Das(1992)Mozer and Das]{mozer1992connectionist}
+Michael Mozer and Sreerupa Das.
+\newblock A connectionist symbol manipulator that discovers the structure of
+  context-free languages.
+\newblock In \emph{Advances in Neural Information Processing Systems 5}, 1992.
+
+\bibitem[Nordin(1997)]{nording1997evolutionary}
+Peter Nordin.
+\newblock \emph{Evolutionary program induction of binary machine code and its
+  applications}.
+\newblock PhD thesis, Dortmund University of Technology, 1997.
+
+\bibitem[P{\'{e}}rez et~al.(2019)P{\'{e}}rez, Marinkovic, and
+  Barcel{\'{o}}]{perez2019turing}
+Jorge P{\'{e}}rez, Javier Marinkovic, and Pablo Barcel{\'{o}}.
+\newblock On the turing completeness of modern neural network architectures.
+\newblock In \emph{7th International Conference on Learning Representations},
+  2019.
+
+\bibitem[P{\'{e}}rez et~al.(2021)P{\'{e}}rez, Barcel{\'{o}}, and
+  Marinkovic]{perez2021attention}
+Jorge P{\'{e}}rez, Pablo Barcel{\'{o}}, and Javier Marinkovic.
+\newblock Attention is turing-complete.
+\newblock \emph{J. Mach. Learn. Res.}, 2021.
+
+\bibitem[Pollack(1991)]{pollack1991induction}
+Jordan~B. Pollack.
+\newblock The induction of dynamical recognizers.
+\newblock \emph{Mach. Learn.}, 1991.
+
+\bibitem[Power et~al.(2022)Power, Burda, Edwards, Babuschkin, and
+  Misra]{power2022grokking}
+Alethea Power, Yuri Burda, Harrison Edwards, Igor Babuschkin, and Vedant Misra.
+\newblock Grokking: Generalization beyond overfitting on small algorithmic
+  datasets.
+\newblock \emph{CoRR}, 2022.
+
+\bibitem[Press et~al.(2021)Press, Smith, and Lewis]{press2021train}
+Ofir Press, Noah~A. Smith, and Mike Lewis.
+\newblock Train short, test long: Attention with linear biases enables input
+  length extrapolation.
+\newblock \emph{CoRR}, 2021.
+
+\bibitem[Price et~al.(2016)Price, Zaremba, and Sutskever]{price2016extensions}
+Eric Price, Wojciech Zaremba, and Ilya Sutskever.
+\newblock Extensions and limitations of the neural {GPU}.
+\newblock \emph{CoRR}, 2016.
+
+\bibitem[Rich(2007)]{rich2007automata}
+Elaine Rich.
+\newblock \emph{Automata, Computability and Complexity}.
+\newblock Prentice-Hall, 2007.
+
+\bibitem[Rodriguez \& Wiles(1997)Rodriguez and Wiles]{rodriguez1997recurrent}
+Paul Rodriguez and Janet Wiles.
+\newblock Recurrent neural networks can learn to implement symbol-sensitive
+  counting.
+\newblock In \emph{Advances in Neural Information Processing Systems 10}, 1997.
+
+\bibitem[Savage(1998)]{savage1998models}
+John~E. Savage.
+\newblock \emph{Models of computation - exploring the power of computing}.
+\newblock Addison-Wesley, 1998.
+
+\bibitem[Sennhauser \& Berwick(2018)Sennhauser and
+  Berwick]{sennhauser2018evaluating}
+Luzi Sennhauser and Robert~C. Berwick.
+\newblock Evaluating the ability of lstms to learn context-free grammars.
+\newblock In \emph{Proceedings of the Workshop: Analyzing and Interpreting
+  Neural Networks for NLP}, 2018.
+
+\bibitem[Siegelmann \& Sontag(1994)Siegelmann and Sontag]{siegelmann1994analog}
+Hava~T. Siegelmann and Eduardo~D. Sontag.
+\newblock Analog computation via neural networks.
+\newblock \emph{Theor. Comput. Sci.}, 1994.
+
+\bibitem[Sipser(1997)]{sipser1997introduction}
+Michael Sipser.
+\newblock \emph{Introduction to the theory of computation}.
+\newblock {PWS} Publishing Company, 1997.
+
+\bibitem[Skachkova et~al.(2018)Skachkova, Trost, and
+  Klakow]{skachkova2018closing}
+Natalia Skachkova, Thomas~Alexander Trost, and Dietrich Klakow.
+\newblock Closing brackets with recurrent neural networks.
+\newblock In \emph{Proceedings of the Workshop: Analyzing and Interpreting
+  Neural Networks for NLP}, 2018.
+
+\bibitem[Solomonoff(1964{\natexlab{a}})]{solomonoff1964formalI}
+Ray~J. Solomonoff.
+\newblock A formal theory of inductive inference. part {I}.
+\newblock \emph{Inf. Control.}, 1964{\natexlab{a}}.
+
+\bibitem[Solomonoff(1964{\natexlab{b}})]{solomonoff1964formalII}
+Ray~J. Solomonoff.
+\newblock A formal theory of inductive inference. part {II}.
+\newblock \emph{Inf. Control.}, 1964{\natexlab{b}}.
+
+\bibitem[Solomonoff(2009)]{solomonoff2009algorithmic}
+Ray~J. Solomonoff.
+\newblock Algorithmic probability: Theory and applications.
+\newblock In \emph{Information Theory and Statistical Learning}. Springer US,
+  2009.
+
+\bibitem[Solomonoff(2010)]{solomonoff2010algorithmic}
+Ray~J. Solomonoff.
+\newblock Algorithmic probability, heuristic programming and agi.
+\newblock In \emph{Proceedings of the 3d Conference on Artificial General
+  Intelligence}, 2010.
+
+\bibitem[Steijvers \& Gr{\"{u}}nwald(1996)Steijvers and
+  Gr{\"{u}}nwald]{steijvers1996recurrent}
+Mark Steijvers and Peter Gr{\"{u}}nwald.
+\newblock A recurrent network that performs a context-sensitive prediction
+  task.
+\newblock In \emph{Eighteenth Annual Conference of the Cognitive Science
+  Society}, 1996.
+
+\bibitem[Stogin et~al.(2020)Stogin, Mali, and Giles]{stogin2020provably}
+John Stogin, Ankur~Arjun Mali, and C.~Lee Giles.
+\newblock Provably stable interpretable encodings of context free grammars in
+  rnns with a differentiable stack.
+\newblock \emph{CoRR}, 2020.
+
+\bibitem[Su et~al.(2021)Su, Lu, Pan, Wen, and Liu]{su2021roformer}
+Jianlin Su, Yu~Lu, Shengfeng Pan, Bo~Wen, and Yunfeng Liu.
+\newblock Roformer: Enhanced transformer with rotary position embedding, 2021.
+
+\bibitem[Sukhbaatar et~al.(2015)Sukhbaatar, Szlam, Weston, and
+  Fergus]{sukhbaatar2015end}
+Sainbayar Sukhbaatar, Arthur Szlam, Jason Weston, and Rob Fergus.
+\newblock End-to-end memory networks.
+\newblock In \emph{Advances in Neural Information Processing Systems 28}, 2015.
+
+\bibitem[Sun et~al.(1993)Sun, Giles, Chen, and Lee]{sun1993neural}
+G.~Z. Sun, C.~L. Giles, H.~H. Chen, and Y.~C. Lee.
+\newblock The neural network pushdown automaton: model, stack and learning
+  simulations.
+\newblock Technical report, University of Maryland, 1993.
+
+\bibitem[Sutskever et~al.(2014)Sutskever, Vinyals, and
+  Le]{sutskever2014sequence}
+Ilya Sutskever, Oriol Vinyals, and Quoc~V. Le.
+\newblock Sequence to sequence learning with neural networks.
+\newblock In \emph{Advances in Neural Information Processing Systems 27}, 2014.
+
+\bibitem[Suzgun et~al.(2019{\natexlab{a}})Suzgun, Gehrmann, Belinkov, and
+  Shieber]{suzgun2019lstm}
+Mirac Suzgun, Sebastian Gehrmann, Yonatan Belinkov, and Stuart~M. Shieber.
+\newblock {LSTM} networks can perform dynamic counting.
+\newblock \emph{CoRR}, 2019{\natexlab{a}}.
+
+\bibitem[Suzgun et~al.(2019{\natexlab{b}})Suzgun, Gehrmann, Belinkov, and
+  Shieber]{suzgun2019memory}
+Mirac Suzgun, Sebastian Gehrmann, Yonatan Belinkov, and Stuart~M. Shieber.
+\newblock Memory-augmented recurrent neural networks can learn generalized dyck
+  languages.
+\newblock \emph{CoRR}, 2019{\natexlab{b}}.
+
+\bibitem[Vapnik(1998)]{vapnik1998statistical}
+Vladimir Vapnik.
+\newblock \emph{Statistical learning theory}.
+\newblock Wiley, 1998.
+
+\bibitem[Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez,
+  Kaiser, and Polosukhin]{vaswani2017attention}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones,
+  Aidan~N. Gomez, Lukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In \emph{Advances in Neural Information Processing Systems 30}, 2017.
+
+\bibitem[Weiss et~al.(2018)Weiss, Goldberg, and Yahav]{weiss2018practical}
+Gail Weiss, Yoav Goldberg, and Eran Yahav.
+\newblock On the practical computational power of finite precision rnns for
+  language recognition.
+\newblock In \emph{Proceedings of the 56th Annual Meeting of the Association
+  for Computational Linguistics}, 2018.
+
+\bibitem[Weiss et~al.(2021)Weiss, Goldberg, and Yahav]{weiss2021thinking}
+Gail Weiss, Yoav Goldberg, and Eran Yahav.
+\newblock Thinking like transformers.
+\newblock In \emph{Proceedings of the 38th International Conference on Machine
+  Learning}, 2021.
+
+\bibitem[Weston et~al.(2015)Weston, Chopra, and Bordes]{weston2014memory}
+Jason Weston, Sumit Chopra, and Antoine Bordes.
+\newblock Memory networks.
+\newblock In \emph{3rd International Conference on Learning Representations},
+  2015.
+
+\bibitem[Wiles \& Elman(1995)Wiles and Elman]{wiles1995learning}
+Janet Wiles and Jeff Elman.
+\newblock Learning to count without a counter: A case study of dynamics and
+  activation landscapes in recurrent networks.
+\newblock In \emph{Seventeenth Annual Conference of the Cognitive Science
+  Society}, 1995.
+
+\bibitem[Wineberg \& Oppacher(1994)Wineberg and
+  Oppacher]{wineberg1994representation}
+Mark Wineberg and Franz Oppacher.
+\newblock A representation scheme to perform program induction in a canonical
+  genetic algorithm.
+\newblock In \emph{Parallel Problem Solving from Nature - {PPSN} III,
+  International Conference on Evolutionary Computation}, 1994.
+
+\bibitem[Yang \& Rush(2017)Yang and Rush]{yang2017lie}
+Greg Yang and Alexander~M. Rush.
+\newblock Lie-access neural turing machines.
+\newblock In \emph{5th International Conference on Learning Representations},
+  2017.
+
+\bibitem[Yogatama et~al.(2018)Yogatama, Miao, Melis, Ling, Kuncoro, Dyer, and
+  Blunsom]{yogatama2018memory}
+Dani Yogatama, Yishu Miao, G{\'{a}}bor Melis, Wang Ling, Adhiguna Kuncoro,
+  Chris Dyer, and Phil Blunsom.
+\newblock Memory architectures in recurrent neural network language models.
+\newblock In \emph{6th International Conference on Learning Representations},
+  2018.
+
+\bibitem[Zaremba \& Sutskever(2015)Zaremba and
+  Sutskever]{zaremba2015reinforcement}
+Wojciech Zaremba and Ilya Sutskever.
+\newblock Reinforcement learning neural turing machines.
+\newblock \emph{CoRR}, 2015.
+
+\bibitem[Zaremba et~al.(2016)Zaremba, Mikolov, Joulin, and
+  Fergus]{zaremba2016learning}
+Wojciech Zaremba, Tom{\'{a}}s Mikolov, Armand Joulin, and Rob Fergus.
+\newblock Learning simple algorithms from examples.
+\newblock In \emph{Proceedings of the 33nd International Conference on Machine
+  Learning}, 2016.
+
+\bibitem[Zhang et~al.(2022)Zhang, Backurs, Bubeck, Eldan, Gunasekar, and
+  Wagner]{zhang2022unveiling}
+Yi~Zhang, Arturs Backurs, S{\'{e}}bastien Bubeck, Ronen Eldan, Suriya
+  Gunasekar, and Tal Wagner.
+\newblock Unveiling transformers with {LEGO:} a synthetic reasoning task.
+\newblock \emph{CoRR}, 2022.
+
+\end{thebibliography}

@@ -1,0 +1,26 @@
+\begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    \textbf{Level} & \textbf{Tasks} & \textbf{CNN} & \textbf{Stack-RNN} & \textbf{Stack-LSTM} & \textbf{NDStack-RNN} \\
+    \midrule
+    \multirow{4}{*}{\Gls*{regular}}
+    & \evenpairs                        & 50.1 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} \\
+    & \modulararithmeticsimple          & 20.1 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} \\
+    & \paritycheck$^\dagger$            & 50.0 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} \\
+    & \cyclenavigation$^\dagger$        & 20.1 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} \\
+    \\
+    \multirow{4}{*}{\Gls*{dcf}}
+    & \stackmanipulation                & 52.4 & \textbf{100.0} & \textbf{100.0} & 59.2 \\
+    & \reversestring                    & 53.0 & \textbf{100.0} & \textbf{100.0} & 62.4 \\
+    & \modulararithmeticbrackets        & 31.2 & \textbf{96.1} & 61.0 & 35.8 \\
+    & \solveequation$^\circ$            & 20.1 & 56.2 & 67.5 & 47.5 \\
+    \\
+    \multirow{7}{*}{\Gls*{cs}}
+    & \duplicatestring                  & 50.0 & 52.8 & 59.0 & 51.0 \\
+    & \missingduplicate                 & 51.0 & 55.2 & 55.1 & \textbf{100.0} \\
+    & \oddsfirst                        & 50.0 & 51.9 & 55.5 & 53.1 \\
+    & \binaryaddition                   & 49.8 & 52.7 & 56.0 & 53.5 \\
+    & \binarymultiplication$^\times$    & 49.9 & 52.7 & 53.3 & 50.9 \\
+    & \computesqrt                      & 50.2 & 56.5 & 57.6 & 55.0 \\
+    & \bucketsort$^{\dagger\bigstar}$   & 29.1 & 78.1 & \textbf{99.2} & 41.7 \\
+    \bottomrule
+\end{tabular}

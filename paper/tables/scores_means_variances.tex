@@ -1,0 +1,26 @@
+\begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    \textbf{Level} & \textbf{Tasks} & \textbf{RNN} & \textbf{Stack-RNN} & \textbf{Tape-RNN} & \textbf{Transformer} & \textbf{LSTM} \\
+    \midrule
+    \multirow{4}{*}{\Gls*{regular}} & \evenpairs & $\textbf{100.0} \pm 0.0$ & $\textbf{100.0} \pm 0.0$ & $\textbf{100.0} \pm 0.0$ & $67.7 \pm 15.2$ & $\textbf{100.0} \pm 0.0$ \\
+    & \modulararithmeticsimple & $\textbf{100.0} \pm 0.0$ & $\textbf{100.0} \pm 0.0$ & $\textbf{100.0} \pm 0.0$ & $23.1 \pm 0.8$ & $\textbf{100.0} \pm 0.0$ \\
+    & \paritycheck$^\dagger$ & $\textbf{95.5} \pm 14.2$ & $\textbf{100.0} \pm 0.0$ & $\textbf{100.0} \pm 0.0$ & $50.4 \pm 0.7$ & $\textbf{100.0} \pm 0.0$ \\
+    & \cyclenavigation$^\dagger$ & $\textbf{100.0} \pm 0.0$ & $\textbf{96.8} \pm 6.6$ & $\textbf{100.0} \pm 0.0$ & $33.9 \pm 10.5$ & $\textbf{90.0} \pm 10.8$ \\
+    \\
+    \multirow{4}{*}{\Gls*{dcf}} 
+    & \stackmanipulation & $54.5 \pm 1.1$ & $\textbf{93.8} \pm 15.1$ & $66.9 \pm 22.6$ & $51.1 \pm 8.1$ & $58.1 \pm 0.7$ \\
+    & \reversestring & $60.4 \pm 2.3$ & $\textbf{96.2} \pm 12.1$ & $\textbf{90.7} \pm 15.6$ & $56.1 \pm 2.7$ & $59.5 \pm 1.0$ \\
+    & \modulararithmeticbrackets & $34.6 \pm 4.3$ & $75.8 \pm 11.3$ & $60.9 \pm 20.7$ & $28.2 \pm 3.4$ & $53.1 \pm 4.3$ \\
+    & \solveequation$^\circ$ & $31.3 \pm 8.7$ & $46.1 \pm 7.3$ & $37.7 \pm 12.7$ & $23.5 \pm 1.6$ & $37.1 \pm 14.0$ \\
+    \\
+    \multirow{7}{*}{\Gls*{cs}} 
+    & \duplicatestring & $50.2 \pm 0.0$ & $51.6 \pm 0.6$ & $\textbf{90.0} \pm 16.3$ & $52.8 \pm 0.0$ & $56.5 \pm 0.9$ \\
+    & \missingduplicate & $ 51.7 \pm 0.2 $ & $ 53.6 \pm 0.7$ & $66.1 \pm 23.3$ & $53.8 \pm 1.5$ & $53.1 \pm 0.6$ \\
+    & \oddsfirst & $50.4 \pm 0.2$ & $51.5 \pm 0.1$ & $76.2 \pm 16.6$ & $52.7 \pm 0.0$ & $54.6 \pm 0.8$ \\
+    & \binaryaddition & $49.5 \pm 0.3$ & $50.9 \pm 0.9$ & $74.3 \pm 10.6$ & $51.7 \pm 1.3$ & $54.8 \pm 0.4$ \\
+    & \binarymultiplication$^\times$ & $49.6 \pm 0.2$ & $51.4 \pm 0.7$ & $54.5 \pm 2.2$ & $50.4 \pm 3.6$ & $52.9 \pm 0.2$ \\
+    & \computesqrt & $53.9 \pm 0.3$ & $56.1 \pm 0.3$ & $55.6 \pm 1.4$ & $51.5 \pm 0.4$ & $57.3 \pm 0.2$ \\
+    & \bucketsort$^{\dagger\bigstar}$ & $22.5 \pm 3.6$ & $56.6 \pm 16.2$ & $33.6 \pm 12.8$ & $35.7 \pm 23.1$ & $79.4 \pm 21.9$ \\
+    \bottomrule
+\end{tabular}
+ 

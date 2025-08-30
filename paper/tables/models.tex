@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Level} & \textbf{Architecture} & \textbf{Description} \\
+    \midrule
+    \Gls*{regular}- & Transformer~\citep{vaswani2017attention} & The encoder with stacked multi-head attention layers and dense layers. \\
+    \Gls*{regular} & RNN~\citep{elman1990finding} & A classical RNN with ReLU activations. \\
+    \Gls*{regular}+ & LSTM~\citep{hochreiter1997long} & A classical LSTM. \\
+    DCF & Stack-RNN~\citep{joulin2015inferring} & RNN with an external stack, with \push{}, \pop{}, and \noop{} actions. \\
+    CS & Tape-RNN (based on Baby-NTM~\citep{suzgun2019memory}) & RNN with a finite tape, as in  a Turing machine. \\
+    \bottomrule
+\end{tabular}

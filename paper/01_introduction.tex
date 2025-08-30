@@ -1,0 +1,53 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Statistical learning theory is the most widely used theory of generalization in practical machine learning, justifying empirical risk minimization and estimating the generalization error via a test set~\citep{vapnik1998statistical}.
+However, its central assumption that training and test data are independent and identically distributed (i.i.d.) is violated for many problems of interest (distribution shifts, continual learning, \etc).
+An example of such a non-\iid setting is testing generalization on sequence prediction problems, where an agent is trained with sequences of length $\ell \le N$  and tested with arbitrarily longer sequences $\ell \gg N$.
+This problem is of particular importance since it subsumes all computable problems~\citep{dawid1984present, rich2007automata, sipser1997introduction, solomonoff2009algorithmic, solomonoff2010algorithmic}.
+Central to sequence prediction is \emph{inductive inference}, which consists of deriving a general rule from a finite set of concrete instances and using this rule to make predictions.
+For example, in \emph{program induction}~\citep{goldberg1989genetic, gomez2008accelerated, holland992adaptation, liang2013learning, nording1997evolutionary, solomonoff1964formalI, solomonoff1964formalII, wineberg1994representation}, the goal is to obtain a model that correctly identifies the underlying data-generating process given examples of input-output sequences.
+Then, if the model is correct, it can produce results in accordance with the generative process for previously unseen input sequences.
+
+The key challenge of inductive inference (as opposed to deduction) is that it does not allow selecting one hypothesis with certainty among the ones that fit the data.
+For instance, the sequence $2, 4, 6, 8$ has infinitely many possible continuations.
+Thus, any principle that selects a particular continuation requires additional assumptions that are independent of the data, \ie inductive biases~\citep{mitchell1980need}.
+In machine learning, the network architecture, training mechanisms (\eg gradient descent), and initial distributions over parameters all generate their corresponding inductive biases.
+This has led to a vast number of approaches for designing inductive biases via architectural and training protocol changes (see \citet{battaglia2018relational} for an overview).
+However, the problem is that stronger inductive biases generally come at the cost of decreasing the universality of a model, and thus finding a good balance between the two is one of the biggest challenges in the contemporary literature.
+
+\begin{figure}
+    \begin{center}
+        \includegraphics[width=0.75\columnwidth]{figures/chomsky_new.pdf}
+    \end{center}
+    \caption{
+        Formal language classes and their correspondence with neural network architectures.
+        \emph{Left}: Our empirical evaluation locates the architectures on the hierarchy of formal language classes.
+        \emph{Right}: Each formal language class is associated with a minimal computational model (automaton) to recognize or generate the language (see \cref{sec:background}).
+        All automata have a finite-state controller at their core, in addition to increasingly restrictive memory access as we descend the hierarchy.
+    }
+    \label{fig:overview}
+\end{figure}
+
+Even if a neural architecture is theoretically universal or Turing complete, gradient-based training, which cannot exhaustively search the parameter space, can impede finding the right solution and thus practically render the model non-universal.
+Therefore, both architectural and training limitations impact which sequence prediction problems a model can solve in practice.
+In formal language theory, the Chomsky hierarchy~\citep{chomsky1956three} classifies such (sequence prediction) problems by increasing complexity.
+This hierarchy is associated with an equivalent hierarchy of models (automata) that can solve different problem classes~\citep{savage1998models, sipser1997introduction}.
+Lower-level automata have restrictive memory models and can only solve lower-level problems, while Turing machines with infinite memory and unrestricted memory access lie on top of the hierachy and can solve all computable problems.
+However, unlike for classical automata, a unified placement of neural architectures on the Chomsky hierarchy has not yet been practically established, which is precisely the goal of our work.
+
+\paragraph{This work}
+
+We conduct an extensive empirical study with the aim of discovering how neural network models used for program induction relate to the idealized computational models defined by the Chomsky hierarchy \emph{in practice} (see \cref{fig:overview} for a summary of our findings).
+We investigate whether the theoretical limitations of certain neural models hold in practice when trained with gradient-based methods.
+For example, previous work has theoretically argued that RNNs are Turing complete~\citep{siegelmann1994analog}.
+However, more recent theoretical analyses~\citep{ackermann2020survey, merrill2019sequential, weiss2018practical} showed that RNNs lie much lower on the Chomsky hierarchy.
+To complement these theoretical analyses, we conduct a large-scale empirical evaluation on sequence prediction problems.
+We make the following main contributions:
+
+\begin{itemize}
+    \item We conduct an extensive generalization study (\num{20910} models, 15 tasks) of state-of-the-art neural network architectures (RNN, LSTM, Transformer) and memory-augmented networks (Stack-RNN, Tape-RNN) on a battery of sequence-prediction tasks spanning the entire Chomsky hierarchy that can be practically tested with finite-time computation.
+    \item We open-source a length generalization benchmark  (\url{https://github.com/deepmind/neural_networks_chomsky_hierarchy}) that is out of reach for state-of-the-art sequence prediction models and allows us to pinpoint the failure modes of these architectures.
+    \item We show how increasing amounts of training data do not enable generalization on our tasks higher up in the hierarchy for some architectures (under sufficient capacity to perfectly learn the training data) potentially implying hard limitations for scaling laws~\citep{kaplan2020scaling}.
+    \item We demonstrate how augmenting architectures with differentiable structured memory (\eg with a stack or a tape) can enable them to solve tasks higher up the hierarchy.
+\end{itemize}

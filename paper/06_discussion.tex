@@ -1,0 +1,14 @@
+\section{Discussion}
+\label{sec:discussion}
+
+In this paper, we considered generalization from a sequence prediction viewpoint, using formal language theory to establish the computational complexity of each task.
+Naturally, we had to choose a maximum test sequence length for our evaluations, which theoretically renders all of our input and output languages finite.
+However, our sequences share the structure of an infinite language, allowing us to measure generalization by testing on input sequences that are significantly longer than those seen during training (and are thus out-of-distribution).
+Therefore, observing successful generalization in our setting is strong evidence that the network has learned the ``correct'' algorithm.
+However, for some tasks where we consider generalization to be successful we still see a slight degradation of the accuracy as the test length increases.
+This is a result of implementing finite state machines and memory updates with a neural network trained via SGD: Even slight numerical inaccuracies in state-transitions or memory dynamics might accumulate when increasing the test sequence length. 
+
+Our experiments indicate that RNNs, LSTMs, and Transformers, admittedly powerful architectures, are fairly limited in terms of their ability to generalize to longer inputs.
+However, this result must be contrasted with their ability to generalize and detect/extrapolate patterns for fixed size inputs or fixed size context windows.
+Transformers, for instance, are capable of learning complex and highly structured generalization patterns, but they cannot overcome the limitation of not having an extendable memory (which only becomes apparent when probed as in our experiments).
+This might imply hard limits for scaling laws~\citep{kaplan2020scaling}: Even significantly increasing the amount of training data and the size of a Transformer are insufficient for it to ``climb the Chomsky hiearchy''. 

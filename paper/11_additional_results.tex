@@ -1,0 +1,563 @@
+\section{Additional Experiments}
+\label{sec:additional-experiments}
+
+\subsection{Main result}
+\label{sec:additional-experiments:main-result}
+
+We visualize the performance curves for all tasks in \cref{fig:scores-all} and report the means and standard deviations of the test accuracies for all architectures on our tasks in \cref{tab:scores-means-variances}.
+We observe that all the networks, except for Transformers, solve all regular tasks perfectly for all the seeds.
+However, only a few tasks above beyond \acrlong*{regular} can be solved (defined by a score larger or equal to $90\%$) on average, but the hierarchy still persists.
+For example, the Tape-RNN has much better scores overall, even on average, on the \gls*{cs} tasks compared to the other architectures.
+However, even though the Tape-RNN can solve more tasks, it still fails on some of them.
+We hypothesize that it is because the limited set of actions makes the right action trajectory long and difficult to find.
+Nevertheless, the Tape-RNN is the closest we have to an architecture capable of solving all tasks from \acrlong*{regular} to \gls*{cs}.
+Note that networks may be evaluated on unseen sequences even within the training range, as we are sampling from a training distribution and not a finite dataset (as discussed in \cref{sec:methods}).
+Thus, it is possible that some models do not achieve a perfect accuracy within the training range $\mathcal{U}(1, N)$, such as in the \computesqrt{} (\gls*{cs}) task (\cf \cref{fig:scores-all}).
+
+\begin{table}
+  \caption{
+  Means and standard deviations (computed over random seeds) of the score (average test accuracy, see \cref{sec:methods}) for the results of the main experiment (see \cref{tab:scores} and \cref{sec:results:main-result}).
+  The $\dagger$ denotes permutation-invariant tasks; the $\star$ denotes counting tasks; the $\circ$ denotes tasks that require a nondeterministic controller; and the $\times$ denotes tasks that require superlinear running time in terms of the input length.
+  }
+  \label{tab:scores-means-variances}
+  \begin{center}
+    \resizebox{\columnwidth}{!}{\input{tables/scores_means_variances}}
+  \end{center}
+\end{table}
+
+\subsection{Phase transition under increasing training ranges}
+\label{sec:additional-experiments:phase-transition}
+
+In this section, we investigate how much training data is needed to learn the data-generating grammars.
+For certain tasks and architectures we observe a substantial ``phase transition'' of the test accuracy for different training ranges.
+For example, \cref{fig:phase-transition} shows the generalization performance of Stack-RNNs on the \reversestring{} (\gls*{dcf}) task for different training ranges.
+Clearly, the models fail to learn the data-generating algorithm when only exposed to sequences of length smaller than 10. 
+We hypothesize that for small training ranges the networks overfit to the training data, essentially learning a lookup table to recognize the small finite language.
+In contrast, larger training ranges encourage the networks to learn the data-generating algorithm that generalizes to sequences of unseen length.
+
+\begin{figure}
+    \begin{center}
+        \begin{subfigure}[b]{0.49\textwidth}
+            \begin{center}
+                \includegraphics[width=0.75\textwidth]{figures/grokking_length_acc-eps-converted-to.pdf}
+            \end{center}
+            \caption{Maximum accuracy (over 10 different random seeds) per length for different training ranges (in color).} 
+            \label{fig:phase-transition:maximum}
+        \end{subfigure}
+        \hspace{0.005\textwidth}
+        \begin{subfigure}[b]{0.49\textwidth}
+            \begin{center}
+                \includegraphics[width=0.75\textwidth]{figures/grokking_tg_score.pdf}
+            \end{center}
+            \caption{Score per training range (min, max, and mean taken over 10 random seeds).}
+            \label{fig:phase-transition:average}
+        \end{subfigure}
+    \end{center}
+    \caption{
+        Phase transition effect for the Stack-RNN on \reversestring{} (\gls*{dcf}).
+        For training ranges $N < 10$, the model fails to generalize to longer sequences as it memorizes the training distribution.
+        The score in \cref{fig:phase-transition:average} is the accuracy shown in \cref{fig:phase-transition:maximum} averaged over sequence lengths (x-axis).
+    }
+    \label{fig:phase-transition}
+\end{figure}
+
+\subsection{Analysis of state- and memory-dynamics}
+\label{sec:additional-experiments:analysis}
+
+\subsubsection{Stack-RNN program analysis}
+\label{sec:stack-rnn-sanity}
+
+Here, we check that the Stack-RNN, which is our simplest memory augmented network, performs as expected on some of our simple tasks.
+As mentioned in \cref{sec:results:analysis}, \cref{fig:analysis-stack-rnn:paritycheck} shows that on the \paritycheck{} (\gls*{regular}) task the network ignores the stack by only applying \noop{} and \pop{} actions (visualized on an unseen sequence of length 100).
+We recall that \cref{fig:analysis-rnn:states} also showed that the PCA of the states is identical to the one of a simple RNN as it only depends on the last result and the last input token.
+Moreover, \cref{fig:analysis-stack-rnn:reversestring} demonstrates that on the \reversestring{} task the network always uses the \push{} action until the first empty token is reached, whereupon it starts performing \pop{} actions until the end, which exactly matches the algorithms we would expected a \gls*{pda} to implement.
+Note that in this task the number of empty tokens $\varnothing$ we append to the input sequence is equal to the length of the input sequence, and thus the total sequence is of length 200.
+Finally, \cref{fig:analysis-stack-rnn:bucketsort} shows that the Stack-RNN can leverage its probabilistic actions to implement multiple counters and consequently solve (counting) tasks that are beyond \acrlong*{dcf}.
+Concretely, the Stack-RNN uses a mixture of \push{} and \noop{} actions to simultaneously push incremented counters while keeping the previous counter values unchanged.
+Once the Stack-RNN has consumed the entire input sequence, it switches to a mixture of \pop{} and \noop{} to decrement the counters for the different tokens.
+Interestingly, once the final token is reached, the Stack-RNN relies mostly on \noop{} actions, since it has learned that the remainder of the output string will contain the token of highest value.
+
+\begin{figure}
+ \begin{center}
+     \begin{subfigure}[b]{0.315\textwidth}
+        \begin{center}
+            \includegraphics[width=\textwidth]{figures/stack_rnn_parity_check.pdf}
+        \end{center}
+        \caption{\tiny{Stack-RNN on \paritycheck{} (\gls*{regular}).}}
+        \label{fig:analysis-stack-rnn:paritycheck}
+     \end{subfigure}
+     \hspace{0.005\textwidth}
+     \begin{subfigure}[b]{0.315\textwidth}
+        \begin{center}
+            \includegraphics[width=\textwidth]{figures/stack_rnn_reverse_string.pdf}
+        \end{center}
+        \caption{\tiny{Stack-RNN on \reversestring{} (\gls*{dcf}).}}
+        \label{fig:analysis-stack-rnn:reversestring}
+     \end{subfigure}
+     \begin{subfigure}[b]{0.315\textwidth}
+        \begin{center}
+            \includegraphics[width=\textwidth]{figures/stack_rnn_bucket_sort.pdf}
+        \end{center}
+        \caption{\tiny{Stack-RNN on \bucketsort{} (\gls*{cs}).}}
+        \label{fig:analysis-stack-rnn:bucketsort}
+     \end{subfigure}
+
+ \end{center}
+ \caption{
+    Analysis of the Stack-RNN on the \paritycheck{} (\gls*{regular}) and \reversestring{} (\gls*{dcf}) tasks.
+    \emph{Left:} The network does not use the stack on \paritycheck{} and has the same state structure as a classical RNN.
+    \emph{Right:} The network uses the stack on \reversestring{} and the PCA of the states shows that they are clustered according to the last input token only.
+  }
+ \label{fig:analysis-stack-rnn}
+\end{figure}
+
+\subsubsection{Transformer program analysis}
+
+\paragraph{Setup}
+
+The transformer achieves a non-trivial generalization score ($61.9\%$ with baseline $20\%$) on the \cyclenavigation{}~(\gls*{regular}) task but it does not `solve' the task (in terms of our definition of score $\geq 90\%$).
+Therefore, we analyze the network's internals, in particular the attention matrices, to understand which algorithm the network has learned and why it fails on very long sequences.
+We visualize the attention matrices in \cref{fig:analysis-transformer-cycle-attention}.
+The color scale is dark blue for $0.0$ and yellow for $0.5$ (not $1.0$ to increase readability).
+Our transformer networks consist of 5 layers with 8 heads, and we show all of the attention matrices (\ie $5 \cdot 8$) for a short input sequence of length 8.
+Note that the actual input to the network is of length 9 since we append an empty token to the input sequence, from which we retrieve the output (see \cref{sec:methods} and \cref{sec:experimental-details}).
+
+\paragraph{Interpretation of the learned algorithm}
+
+On the first layer, the model uses only the last empty token and matches it with the tokens 0 and 2 (clearly seen on matrices (1, 1) and (1, 2)).
+Note that the task is to count the number of 0s, the number of 1s, and to do a subtraction modulo 5.
+This first layer is able to separate the different tokens; the output of the last token for each head is a weighted sum (softmax) of a single value (the token which is attended to), and the weights are all equal to a constant, which means the output of the last token is just the value of the token which is attended to.
+Then the other tokens have a constant weight over the whole sequence, which means that the output is a weighted sum of all the tokens' values, with the weights also being constant and proportional to the number of occurrence of each token.
+This will then allow the network to compute the occurrence of each token individually in the linear layer to merge the heads.
+\cref{fig:analysis-transformer-cycle-activations-first} shows a scatter plot of the activations of the network after the first layer for sequences of length 20, which confirms this claim.
+
+\paragraph{Failure mode for long sequences}
+
+The counting mechanism, which consists in having constant weights over the whole sequence, does not return true counts but frequencies, since they are multiplied by $1/N$ where $N$ is the sequence length (since we are using a softmax).
+This explains why the network can reasonably generalize to longer lengths, but not perfectly.
+Looking at \cref{fig:analysis-transformer-cycle-activations-first}, it means that the structure we see is conserved for longer sequences, but the points become closer and closer, which makes further differentiation into classes more difficult. 
+\cref{fig:analysis-transformer-cycle-activations-last} shows the evolution of the activations at the last layer for increasingly long sequences.
+The classification becomes more challenging because the input activations do not form 5 clear clusters anymore.
+
+\begin{figure}
+ \begin{center}
+    \includegraphics[width=\textwidth]{figures/cycle_navigation_attention-eps-converted-to.pdf}
+ \end{center}
+ \caption{
+    Analysis of the Transformer attention matrices on the \cyclenavigation{} (\gls*{regular}) task, for an input sequence of length 8, used as ticks on the x-axis.
+  }
+ \label{fig:analysis-transformer-cycle-attention}
+\end{figure}
+
+\begin{figure}
+ \begin{center}
+    \includegraphics[width=\textwidth]{figures/cycle_navigation_activations_20-eps-converted-to.pdf}
+ \end{center}
+ \caption{
+    Analysis of the Transformer activations after the first layer on the \cyclenavigation{} (\gls*{regular}) task, for an input sequence of length 8. We report only the first two principal components of 512 sequences. We clearly see that the network learns to count the number of 0s, 1s and 2s and already separates the output classes very well after this first layer.
+  }
+ \label{fig:analysis-transformer-cycle-activations-first}
+\end{figure}
+
+\begin{figure}
+ \begin{center}
+    \includegraphics[width=\textwidth]{figures/cycle_navigation_activations_last_layer-eps-converted-to.pdf}
+ \end{center}
+ \caption{
+    Analysis of the Transformer activations after the last layer, before the final linear logit layer, on the \cyclenavigation{} (\gls*{regular}) task, for an input sequence of length 8. We report only the first two principal components of 512 sequences. We see that the activations form 5 clear clusters for short sequences (length 20), and slowly decay into  the center, mixing the clusters together.
+  }
+ \label{fig:analysis-transformer-cycle-activations-last}
+\end{figure}
+
+\subsection{Convolutional Neural Networks}
+
+\Citet{bansal2022endtoend} showed that fully convolutional networks achieve near-perfect length generalization on the prefix sum task in the length generalization setting.
+At the same time, \citet{merrill2019sequential} theoretically showed that one-layer convolutional networks with maxpool activation functions are incapable of recognizing all regular languages.
+Therefore, we investigate the length generalization performance of a simple CNN on our benchmark and visualize the maximum and average accuracies over unseen test lengths in \cref{tab:scores-other-models,tab:scores-means-variances-other-models}, respectively.
+We observe that our simple architecture with kernel sizes in $\{3, 5, 7, 11\}$ (see \cref{sec:experimental-details:models}) generally fails to solve even regular tasks, achieving the random baseline accuracy in most cases.
+This confirms the theoretical derivations by \citet{merrill2019sequential} but contrasts the results presented by \citet{bansal2022endtoend}.
+However, the convolutional architecture that \citet{bansal2022endtoend} consider relies on an adaptive number of layers depending on the sequence length (similar to adaptive computation time \citep{graves2016adaptive}) and thus crucially differs from a classical CNN (such as the one we study).
+
+\subsection{Stack-LSTMs}
+
+We evaluate the experiment suite from \cref{sec:results:main-result} for the Stack-LSTMs and compare their performance with that of Stack-RNNs in \cref{tab:scores-other-models}.
+We observe that Stack-LSTMs and Stack-RNNs perform roughly equally well when considering the score (maximum accuracy over the 10 initialization seeds), which is not surprising given that both networks are theoretically located on the same level of the Chomsky hierarchy.
+However, when considering the average Stack-LSTMs perform worse, \ie our training protocol (gradient descent) is less stable for this architecture, confirming the results of prior work~\citep{hao2018context}.
+We hypothesize that this is due to the fact that LSTMs are more powerful than RNNs (as they can implement k-counter machines) and thus do not always simulate a \acrlong*{fsa}.
+This can be an advantage for more difficult tasks, \eg counting tasks such as \bucketsort{} (\gls*{cs}), but also a disadvantage for simpler tasks that only need a \acrlong*{fsa} controller to interact with the memory structure.
+Thus, if the controller is not a \acrlong*{fsa}, then its internal state does not interact well with the stack content as it is not part of a finite set, \ie the interactions are potentially infinite and thus the network does not generalize well beyond the training range.
+
+\subsection{NDStack-RNN}
+
+We also compared the Stack-RNN and the Stack-LSTM to their non-deterministic counterpart, the NDStack-RNN (which stands for Non Deterministic Stack-RNN) \citep{dusell2020learning, dusell2022learning}. We observe that this architecture performs well on regular tasks, as the other memory-augmented RNNs. However, it fails on most tasks beyond
+regular, potentially due to its large action space (24 actions) and the difficulty of training a tensor
+that tracks all possible stack values. We also don't use unnormalized actions as it requires computing all the probabilities in log-space, and unfortunately JAX \citep{bradbury2018jax} does not support complex tensor multiplications like $einsum$ in log-space. Surprisingly, the architecture solves the \missingduplicate{}~(\gls*{cs}) task perfectly. We tried some ablations and reduced the stack size to only 1: the model still solves the task perfectly. Also, the actions taken by the model on the stack are not binary, leading to mixed computation. We conjecture that the network uses this mixed embedding of values on the stack (reduced to a single cell) efficiently as a memory, on top of the memory of the RNN controller.
+
+\subsection{Autoregressive Models}
+\label{sec:additional-results:autoregressive}
+
+In this paper, we chose to predict the output sequences from empty tokens, but we could also have chosen to predict the sequences autoregressively.
+Here, we conduct the same set of experiments but in the autoregressive setting to confirm that this aspect of our experimental setup does not impact the architectures' positions in the Chomsky hierarchy.
+To that end, we use the true output sequence as the input to the model at train time and autoregressive sampling at test time, \ie we use the predicted output token as the input for the next token until we reach the desired length (more details below for the different architectures).
+We show the results in \cref{tab:scores-other-models} with the corresponding means and standard deviations in \cref{tab:scores-means-variances-other-models}.
+
+\subsubsection{Memory-augmented recurrent neural networks}
+
+For the (memory-augmented) RNNs, \ie RNN, LSTM, Stack-RNN and Tape-RNN, we replace the empty tokens $\varnothing$ with the true output sequence during training.
+However, to avoid predicting the input, we append an extra empty token between the input sequence (which could contain computation steps) and the true output sequence.
+We compute the loss with an offset of 1, so the network should predict the first token of the output sequence for the extra empty token, then the second token of the output sequence for the first token, passed now as input, etc.
+We observe in \cref{tab:scores-other-models} that these models trained with the auto-regressive system perform very similarly to the ones trained with the empty tokens system (see \cref{tab:scores} for comparison).
+That is, this part of the training scheme does not affect the length generalization scores, and therefore does not change where the networks lie on the Chomsky hierarchy.
+
+\subsubsection{Transformer}
+
+In \cref{sec:results}, we compared the Transformer encoder (used in a non-autoregressive manner) to other sequence prediction models since this allowed for a fair comparison in terms of the experiment setup (all models had to predict the output from empty tokens $\varnothing$).
+However, the original Transformer architecture~\citep{vaswani2017attention} also consists of a decoder and processes sequences autoregressively, which is what we evaluate in this section.
+Similar to memory-augmented RNNs, we observe that the autoregressive model performs roughly as well as the Transformer encoder, except that it fails to solve (or show strong performance) on the permutation-invariant task \bucketsort{}~(\gls*{cs}).
+This is likely due to the causal masking in the decoder attention, which eliminates permutation-invariance.
+However, the autoregressive model is capable of solving the \duplicatestring{}~(\gls*{cs}) perfectly.
+We hypothesize that this is due to the fact that the relevant input and output tokens are at a fixed length throughout the task and thus the model manages to align the input and output embeddings (using relative positional encodings).
+
+\begin{table}
+  \caption{
+    Score (in percentage, see \cref{sec:methods}), \ie accuracy averaged over all test lengths and maximized over 10 random seeds (and other hyperparameters, see \cref{sec:experimental-details}), for the CNN, Stack-LSTM, and NDStack-RNN.
+    The results for the Stack-RNN are identical to \cref{tab:scores} and are included only for easier comparison with the Stack-LSTM.
+    We consider a model to generalize successfully (bold) if its $\mathrm{score} \geq 90\%$.
+    The random accuracy is $50\%$ (except for \cyclenavigation{}~(\gls*{regular}), \bucketsort{} (\gls*{cs}), and the two modular arithmetic tasks where it is $20\%$).
+    We denote permutation-invariant tasks with $\dagger$, counting tasks with $\star$, tasks requiring a nondeterministic controller with $\circ$, and tasks requiring superlinear running time with $\times$.
+}
+  \label{tab:scores-other-models}
+  \begin{center}
+    \resizebox{\columnwidth}{!}{\input{tables/other_models_scores}}
+  \end{center}
+\end{table}
+
+\begin{table}
+  \caption{
+    Means and standard deviations (computed over random seeds) of the score (average test accuracy, see \cref{sec:methods}) for the results of \cref{tab:scores-other-models}.
+    The results for the Stack-RNN are identical to \cref{tab:scores-means-variances} and are included only for easier comparison with the Stack-LSTM.
+    The $\dagger$ denotes permutation-invariant tasks; the $\star$ denotes counting tasks; the $\circ$ denotes tasks that require a nondeterministic controller; and the $\times$ denotes tasks that require superlinear running time in terms of the input length.
+  }
+  \label{tab:scores-means-variances-other-models}
+  \begin{center}
+    \resizebox{\columnwidth}{!}{\input{tables/other_models_scores_means_variances}}
+  \end{center}
+\end{table}
+
+\begin{table}
+  \caption{
+    Score (in percentage, see \cref{sec:methods}), \ie accuracy averaged over all test lengths and maximized over 10 random seeds (and other hyperparameters, see \cref{sec:experimental-details}), for autoregressive setting.
+    We only include the tasks with output length larger than 1, since the results are identical to those in \cref{tab:scores} otherwise.
+    We consider a model to generalize successfully (bold) if its $\mathrm{score} \geq 90\%$.
+    The random accuracy is $50\%$ (except for \cyclenavigation{}~(\gls*{regular}), \bucketsort{} (\gls*{cs}), and the two modular arithmetic tasks where it is $20\%$).
+    We denote permutation-invariant tasks with $\dagger$, counting tasks with $\star$, tasks requiring a nondeterministic controller with $\circ$, and tasks requiring superlinear running time with $\times$.
+}
+  \label{tab:scores-autoregressive}
+  \begin{center}
+    \resizebox{0.85\columnwidth}{!}{\input{tables/autoregressive_scores}}
+  \end{center}
+\end{table}
+
+\begin{table}
+  \caption{
+    Means and standard deviations (computed over random seeds) of the score (average test accuracy, see \cref{sec:methods}) for the results in the autoregressive setting (\ie \cref{tab:scores-autoregressive}).
+    We only include the tasks with output length larger than 1, since the results are identical to those in \cref{tab:scores} otherwise.
+    The $\dagger$ denotes permutation-invariant tasks; the $\star$ denotes counting tasks; the $\circ$ denotes tasks that require a nondeterministic controller; and the $\times$ denotes tasks that require superlinear running time in terms of the input length.
+  }
+  \label{tab:scores-means-variances-autoregressive}
+  \begin{center}
+    \resizebox{0.9\columnwidth}{!}{\input{tables/autoregressive_scores_means_variances}}
+  \end{center}
+\end{table}
+
+\begin{figure}
+    \begin{center}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/even_pairs_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\evenpairs{} (\gls*{regular})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/modular_arithmetic_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\modulararithmeticsimple{} (\gls*{regular})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/parity_check_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\paritycheck{} (\gls*{regular})}}
+        \end{subfigure}
+        \vspace{0.5cm}
+        
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/cycle_navigation_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\cyclenavigation{} (\gls*{regular})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/stack_manipulation_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\stackmanipulation{} (\gls*{dcf})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/reverse_string_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\reversestring{} (\gls*{dcf})}}
+        \end{subfigure}
+        \vspace{0.5cm}
+        
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/modular_arithmetic_brackets_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\modulararithmeticbrackets{} (\gls*{dcf})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/solve_equation_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\solveequation{} (\gls*{dcf})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/duplicate_string_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\duplicatestring{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \vspace{0.5cm}
+        
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/missing_duplicate_string_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\missingduplicate{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/odds_first_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\oddsfirst{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/binary_addition_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\binaryaddition{} (\gls*{cs})}}
+        \end{subfigure}
+        \vspace{0.5cm}
+        
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/binary_multiplication_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\binarymultiplication{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/compute_sqrt_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\computesqrt{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/bucket_sort_all_archis-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\bucketsort{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+    \end{center}
+    \caption{
+        Performance curves on all tasks. For the Transformer encoder, we pick the best positional encoding for each task (it is considered as a hyperparameter).
+        The dashed vertical red line is the training range, meaning that sequences to the right have not been seen during training and thus measure generalization.
+    }
+    \label{fig:scores-all}
+\end{figure}
+
+\begin{figure}
+\begin{center}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_even_pairs-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\evenpairs{} (\gls*{regular})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_modular_arithmetic-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\modulararithmeticsimple{} (\gls*{regular})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_parity_check-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\paritycheck{} (\gls*{regular})}}
+        \end{subfigure}
+        \vspace{0.5cm}
+        
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_cycle_navigation-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\cyclenavigation{} (\gls*{regular})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_stack_manipulation-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\stackmanipulation{} (\gls*{dcf})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_reverse_string-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\reversestring{} (\gls*{dcf})}}
+        \end{subfigure}
+        \vspace{0.5cm}
+        
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_modular_arithmetic_brackets-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\modulararithmeticbrackets{} (\gls*{dcf})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_solve_equation-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\solveequation{} (\gls*{dcf})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_duplicate_string-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\duplicatestring{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \vspace{0.5cm}
+        
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_missing_duplicate_string-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\missingduplicate{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_odds_first-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\oddsfirst{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_binary_addition-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\binaryaddition{} (\gls*{cs})}}
+        \end{subfigure}
+        \vspace{0.5cm}
+        
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_binary_multiplication-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\binarymultiplication{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_compute_sqrt-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\computesqrt{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+        \begin{subfigure}[b]{0.31\textwidth}
+            \begin{center}
+                \includegraphics[width=\textwidth]{figures/pos_enc_bucket_sort-eps-converted-to.pdf}
+            \end{center}
+            \vspace{-0.25cm}
+            \caption{\tiny{\bucketsort{} (\gls*{cs})}}
+        \end{subfigure}
+        \hspace{0.01\textwidth}
+    \end{center}
+    \caption{
+        Performance curves on all tasks for the Transformer encoder architecture, for all the positional encodings we used.
+        The dashed vertical red line is the training range, meaning that sequences to the right have not been seen during training and thus measure generalization.
+    }
+    \label{fig:scores-transformer-encodings}
+\end{figure}
+
+\subsection{Scaling laws and the Chomsky hierarchy}
+\label{sec:additional-results:scaling-laws}
+
+Suppose a neural architecture, \eg a transformer, is limited to a particular algorithmic complexity class (level on the Chomsky hierarchy).
+In that case, no amount of scaling of the training time, training data, or the number of model parameters can overcome this limitation, thus putting a hard limit on what is possible via scaling.
+Specific neural architectures might simply be unable to implement certain classes of algorithms in practice (\ie when considering the training protocol).
+While we cannot rule out that excessive training, hyper-parameter tuning, or some very delayed grokking effect~\citep{power2022grokking} would lead to the architecture eventually solving the task, we can show that at least under standard training conditions, we can surface some systematic limitations that are not overcome with more training data or larger models but can be overcome with architectural extensions in line with the theory of computation (\ie adding a stack or a tape to an RNN).
+
+To provide a more detailed empirical result, we train the transformer encoder with relative positional encodings for increasing numbers of in-distribution data points (\num{100000}, \num{1000000}, and \num{10000000} training steps) and increasing numbers of layers (5, 10, 15, 20, 25).
+\Cref{tab:scaling-laws} shows that the score, \ie the accuracy averaged over all (unseen) test lengths and maximized over 10 seeds and 3 learning rates, generally does not increase with more training data or more parameters. Thus, in this empirical setup, the Chomsky hierarchy implies a hard limit on scaling laws~\citep{kaplan2020scaling}.
+
+\begin{table}
+  \caption{
+    Score (see the caption of \cref{tab:scores}) for the Transformer with relative positional encodings and different numbers of layers and training steps (\ie training data).
+    We observe that the Chomsky hierarchy implies a hard limit on scaling laws~\citep{kaplan2020scaling}, \ie more in-distribution data and/or more parameters do not lead to better length generalization performance.
+  }
+  \label{tab:scaling-laws}
+  \begin{center}
+    \resizebox{\columnwidth}{!}{\input{tables/scaling_laws}}
+  \end{center}
+\end{table}
