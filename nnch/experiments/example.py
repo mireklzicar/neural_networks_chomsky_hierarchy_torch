@@ -49,6 +49,13 @@ _ARCHITECTURE = flags.DEFINE_string(
     default='tape_rnn',
     help='Model architecture (see `constants.py` for other architectures).',
 )
+_TRAINING_STEPS = flags.DEFINE_integer(
+    'training_steps',
+    default=10_000,
+    help='Number of training steps to run.',
+    lower_bound=0,
+)
+
 
 _IS_AUTOREGRESSIVE = flags.DEFINE_boolean(
     'is_autoregressive',
@@ -63,6 +70,11 @@ _COMPUTATION_STEPS_MULT = flags.DEFINE_integer(
         ' as a multiple of the input length)'
     ),
     lower_bound=0,
+)
+_COMPUTE_FULL_RANGE_TEST = flags.DEFINE_boolean(
+    'compute_full_range_test',
+    default=True,
+    help='Whether to run the full range evaluation after training.',
 )
 # The architecture parameters depend on the architecture, so we cannot define
 # them as via flags. See `constants.py` for the required values.
@@ -135,23 +147,54 @@ def main(unused_argv) -> None:
     
     model = LSTMWrapper(input_size=task.input_size, hidden_size=256, output_size=task.output_size)
 
+  def _align_output_and_target(
+      output: torch.Tensor,
+      target: torch.Tensor,
+  ) -> tuple[torch.Tensor, torch.Tensor]:
+    """Aligns output and target tensors along the time dimension if needed."""
+    if output.dim() == 3 and target.dim() == 3:
+      min_len = min(output.size(1), target.size(1))
+      if output.size(1) != min_len:
+        output = output[:, :min_len, :]
+      if target.size(1) != min_len:
+        target = target[:, :min_len, :]
+    elif output.dim() == 3 and target.dim() == 2 and output.size(1) == 1:
+      output = output[:, 0, :]
+    elif output.dim() == 2 and target.dim() == 3 and target.size(1) == 1:
+      target = target[:, 0, :]
+    return output, target
+
   # Create the loss and accuracy based on the pointwise ones.
   def loss_fn(output, target):
+    output, target = _align_output_and_target(output, target)
     loss = torch.mean(torch.sum(task.pointwise_loss_fn(output, target), dim=-1))
     return loss, {}
 
   def accuracy_fn(output, target):
-    mask = task.accuracy_mask(target)
-    # Ensure mask is on the same device as output and target
-    mask = mask.to(output.device)
+    output, target = _align_output_and_target(output, target)
     accuracy_values = task.accuracy_fn(output, target)
-    return torch.sum(mask * accuracy_values) / torch.sum(mask)
+
+    target_np = target.detach().cpu().numpy()
+    mask = task.accuracy_mask(target_np)
+    if isinstance(mask, np.ndarray):
+      mask_tensor = torch.from_numpy(mask)
+    else:
+      mask_tensor = mask
+    mask_tensor = mask_tensor.to(device=output.device, dtype=accuracy_values.dtype)
+
+    while mask_tensor.dim() < accuracy_values.dim():
+      mask_tensor = mask_tensor.unsqueeze(-1)
+    if mask_tensor.shape != accuracy_values.shape:
+      mask_tensor = mask_tensor.expand_as(accuracy_values)
+
+    denominator = torch.clamp(mask_tensor.sum(), min=1e-8)
+    return torch.sum(mask_tensor * accuracy_values) / denominator
 
   # Create the final training parameters.
   training_params = training.ClassicTrainingParams(
       seed=0,
       model_init_seed=0,
-      training_steps=10_000,
+      training_steps=_TRAINING_STEPS.value,
       log_frequency=100,
       length_curriculum=curriculum,
       batch_size=_BATCH_SIZE.value,
@@ -160,7 +203,7 @@ def main(unused_argv) -> None:
       loss_fn=loss_fn,
       learning_rate=1e-3,
       accuracy_fn=accuracy_fn,
-      compute_full_range_test=True,
+      compute_full_range_test=_COMPUTE_FULL_RANGE_TEST.value,
       max_range_test_length=100,
       range_test_total_batch_size=512,
       range_test_sub_batch_size=64,

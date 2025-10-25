@@ -15,6 +15,7 @@ Our results show that, for our subset of tasks, RNNs and Transformers fail to ge
 
 It is based on [PyTorch](https://pytorch.org) and [NumPy](https://numpy.org) and contains all code, datasets, and models necessary to reproduce the paper's results.
 
+This repository is a PyTorch port maintained by Miroslav Lzicar. If you build on this port, please add the citation from the section below alongside the original paper.
 
 ## Quick start
 
@@ -62,6 +63,22 @@ We use PyTorch's built-in optimizers for training.
 
 
 ## Citing This Work
+
+If you build on this PyTorch port, please cite both the port and the original paper.
+
+### Torch Port
+
+```bibtex
+@misc{Lzicar2025nnch,
+  author = {Miroslav Lzicar},
+  title = {Neural Networks and the Chomsky Hierarchy Torch Port},
+  month = {October},
+  day = {25},
+  year = {2025}
+}
+```
+
+### Original Paper
 
 ```bibtex
 @inproceedings{deletang2023neural,

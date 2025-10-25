@@ -208,9 +208,13 @@ class TrainingWorker:
     model = model.to(device)
     
     # Convert NumPy arrays to PyTorch tensors and move to device
-    for key in dummy_batch:
-      if isinstance(dummy_batch[key], np.ndarray):
-        dummy_batch[key] = torch.from_numpy(dummy_batch[key]).float()
+    for key, value in dummy_batch.items():
+      if isinstance(value, np.ndarray):
+        value = np.ascontiguousarray(value)
+        tensor = torch.from_numpy(value).float()
+        dummy_batch[key] = tensor
+      else:
+        dummy_batch[key] = value
       dummy_batch[key] = dummy_batch[key].to(device)
 
     steps = range(training_params.training_steps + 1)
@@ -225,9 +229,13 @@ class TrainingWorker:
           rng, length=length, batch_size=training_params.batch_size)
       
       # Convert NumPy arrays to PyTorch tensors and move to device
-      for key in train_batch:
-        if isinstance(train_batch[key], np.ndarray):
-          train_batch[key] = torch.from_numpy(train_batch[key]).float()
+      for key, value in train_batch.items():
+        if isinstance(value, np.ndarray):
+          value = np.ascontiguousarray(value)
+          tensor = torch.from_numpy(value).float()
+          train_batch[key] = tensor
+        else:
+          train_batch[key] = value
         train_batch[key] = train_batch[key].to(device)
       
       # Update parameters

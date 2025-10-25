@@ -15,6 +15,9 @@
 
 """Compute whether the number of 01's and 10's is even."""
 
+from typing import Optional, Union
+
+import numpy as np
 import torch
 import torch.nn.functional as F
 
@@ -32,16 +35,39 @@ class EvenPairs(task.GeneralizationTask):
     0101001 -> 2 '10' and 3 '01' -> class 1
   """
 
-  def sample_batch(self, rng: torch.Generator, batch_size: int,
-                   length: int) -> task.Batch:
+  def sample_batch(
+      self,
+      rng: Optional[Union[torch.Generator, np.random.Generator, int]],
+      batch_size: int,
+      length: int,
+  ) -> task.Batch:
     """Returns a batch of strings and the expected class."""
-    strings = torch.randint(
-        low=0,
-        high=2,
-        size=(batch_size, length),
-        generator=rng,
-        dtype=torch.long
-    )
+    # Normalize RNG to support both PyTorch and NumPy generators.
+    if rng is None:
+      torch_rng: Optional[torch.Generator] = None
+      np_rng = np.random.default_rng()
+    elif isinstance(rng, torch.Generator):
+      torch_rng = rng
+      np_rng = None
+    elif isinstance(rng, (int, np.integer)):
+      torch_rng = None
+      np_rng = np.random.default_rng(int(rng))
+    else:
+      torch_rng = None
+      np_rng = rng
+
+    if torch_rng is not None:
+      strings = torch.randint(
+          low=0,
+          high=2,
+          size=(batch_size, length),
+          generator=torch_rng,
+          dtype=torch.long,
+      )
+    else:
+      integers = np_rng.integers(0, 2, size=(batch_size, length), dtype=np.int64)
+      strings = torch.from_numpy(integers).long()
+
     one_hot_strings = F.one_hot(strings, num_classes=2).float()
     unequal_pairs = torch.logical_xor(strings[:, :-1], strings[:, 1:])
     odd_unequal_pairs = torch.sum(unequal_pairs, dim=-1) % 2
